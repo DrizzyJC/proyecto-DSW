@@ -1,0 +1,13 @@
+<div class="offcanvas offcanvas-end no-imprimir" tabindex="-1" id="carritoMini" aria-labelledby="carritoMiniTitulo">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="carritoMiniTitulo"><i class="bi bi-cart3"></i> Mi carrito</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+        <div id="carritoMiniLista" class="flex-grow-1"></div>
+        <div class="border-top pt-3">
+            <div class="d-flex justify-content-between fw-semibold mb-2"><span>Subtotal</span><span id="carritoMiniTotal">S/ 0.00</span></div>
+            <a class="btn btn-primary w-100" asp-controller="Carrito" asp-action="Index">Ver carrito y cotizar</a>
+        </div>
+    </div>
+</div>

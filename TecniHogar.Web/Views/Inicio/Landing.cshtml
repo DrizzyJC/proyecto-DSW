@@ -1,0 +1,43 @@
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Servicios técnicos a domicilio";
+}
+<section class="th-hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-warning text-dark mb-3">Técnicos verificados</span>
+            <h1 class="display-5 fw-bold">Resuelve las averías de tu hogar sin salir de casa</h1>
+            <p class="lead mb-4">Reserva gasfitería, electricidad, mantenimiento y reparación de electrodomésticos. Elige a tu técnico, paga un anticipo seguro y califica el servicio.</p>
+            <a class="btn btn-warning btn-lg me-2 mb-2" asp-controller="Cuenta" asp-action="RegistroCliente"><i class="bi bi-person-plus"></i> Crear mi cuenta</a>
+            <a class="btn btn-outline-light btn-lg mb-2" asp-controller="Cuenta" asp-action="RegistroTecnico"><i class="bi bi-tools"></i> Soy técnico</a>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="h4 th-titulo text-center mb-4">¿Cómo funciona?</h2>
+    <div class="row g-3 text-center">
+        <div class="col-6 col-lg-3"><div class="th-card p-3 h-100"><span class="th-icono-circulo mb-2"><i class="bi bi-grid"></i></span><h3 class="h6">1. Elige el servicio</h3><p class="small th-subtitulo mb-0">Explora el catálogo y arma tu carrito con servicios y materiales.</p></div></div>
+        <div class="col-6 col-lg-3"><div class="th-card p-3 h-100"><span class="th-icono-circulo mb-2"><i class="bi bi-person-check"></i></span><h3 class="h6">2. Escoge a tu técnico</h3><p class="small th-subtitulo mb-0">Compara puntajes, experiencia y cercanía en el mapa.</p></div></div>
+        <div class="col-6 col-lg-3"><div class="th-card p-3 h-100"><span class="th-icono-circulo mb-2"><i class="bi bi-calendar-check"></i></span><h3 class="h6">3. Reserva y paga</h3><p class="small th-subtitulo mb-0">Elige el horario libre y paga el anticipo de forma segura.</p></div></div>
+        <div class="col-6 col-lg-3"><div class="th-card p-3 h-100"><span class="th-icono-circulo mb-2"><i class="bi bi-star"></i></span><h3 class="h6">4. Califica</h3><p class="small th-subtitulo mb-0">Cuéntanos cómo te fue y ayuda a otros clientes.</p></div></div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="h4 th-titulo text-center mb-4">Especialidades</h2>
+    <div class="row g-3">
+        <div class="col-6 col-lg-3"><div class="th-card th-card-hover p-4 text-center h-100"><span class="th-icono-circulo mb-2"><i class="bi bi-droplet"></i></span><h3 class="h6">Gasfitería</h3><p class="small th-subtitulo mb-0">Fugas, grifería, desagües.</p></div></div>
+        <div class="col-6 col-lg-3"><div class="th-card th-card-hover p-4 text-center h-100"><span class="th-icono-circulo mb-2"><i class="bi bi-lightning-charge"></i></span><h3 class="h6">Electricidad</h3><p class="small th-subtitulo mb-0">Puntos de luz, tableros, interruptores.</p></div></div>
+        <div class="col-6 col-lg-3"><div class="th-card th-card-hover p-4 text-center h-100"><span class="th-icono-circulo mb-2"><i class="bi bi-tools"></i></span><h3 class="h6">Mantenimiento general</h3><p class="small th-subtitulo mb-0">Reparaciones menores del hogar.</p></div></div>
+        <div class="col-6 col-lg-3"><div class="th-card th-card-hover p-4 text-center h-100"><span class="th-icono-circulo mb-2"><i class="bi bi-plug"></i></span><h3 class="h6">Electrodomésticos</h3><p class="small th-subtitulo mb-0">Línea blanca y pequeños artefactos.</p></div></div>
+    </div>
+</section>
+
+<section class="th-card p-4 mb-3">
+    <div class="row g-3 text-center">
+        <div class="col-md-4"><i class="bi bi-patch-check fs-2 text-primary"></i><h3 class="h6 mt-2">Técnicos verificados</h3><p class="small th-subtitulo mb-0">Revisamos su identidad, antecedentes y certificados.</p></div>
+        <div class="col-md-4"><i class="bi bi-shield-check fs-2 text-primary"></i><h3 class="h6 mt-2">Pago protegido</h3><p class="small th-subtitulo mb-0">Pagas un anticipo y el saldo al terminar el servicio.</p></div>
+        <div class="col-md-4"><i class="bi bi-chat-heart fs-2 text-primary"></i><h3 class="h6 mt-2">Soporte y reclamos</h3><p class="small th-subtitulo mb-0">Si algo no sale bien, lo atendemos desde tu cuenta.</p></div>
+    </div>
+</section>

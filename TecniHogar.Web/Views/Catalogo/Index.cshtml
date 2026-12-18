@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Catálogo";
+    var especialidades = (IEnumerable<EspecialidadFila>)ViewBag.Especialidades;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 th-titulo mb-1"><i class="bi bi-grid"></i> Catálogo de servicios y materiales</h1>
+        <p class="th-subtitulo mb-0">Agrega lo que necesitas al carrito y cotiza al instante.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Carrito" asp-action="Index"><i class="bi bi-cart3"></i> Ver carrito</a>
+</div>
+
+<ul class="nav nav-pills mb-3" id="pestanasCatalogo">
+    <li class="nav-item"><button type="button" class="nav-link active" data-tipo="S"><i class="bi bi-wrench-adjustable"></i> Servicios</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-tipo="M"><i class="bi bi-box-seam"></i> Materiales</button></li>
+</ul>
+
+<form class="th-card p-3 mb-3" id="filtrosCatalogo" autocomplete="off">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small mb-1" for="buscar">Buscar</label>
+            <input type="search" class="form-control" id="buscar" placeholder="Nombre o descripción" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1" for="idEspecialidad">Especialidad</label>
+            <select class="form-select js-select2" id="idEspecialidad" data-placeholder="Todas">
+                <option value=""></option>
+                @foreach (var e in especialidades) { <option value="@e.IdEspecialidad">@e.Nombre</option> }
+            </select>
+        </div>
+        <div class="col-6 col-md-1">
+            <label class="form-label small mb-1" for="precioMin">Desde</label>
+            <input type="number" class="form-control" id="precioMin" min="0" step="0.5" placeholder="S/" />
+        </div>
+        <div class="col-6 col-md-1">
+            <label class="form-label small mb-1" for="precioMax">Hasta</label>
+            <input type="number" class="form-control" id="precioMax" min="0" step="0.5" placeholder="S/" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1" for="orden">Ordenar por</label>
+            <select class="form-select" id="orden">
+                <option value="NOMBRE">Nombre</option>
+                <option value="PRECIO_ASC">Precio: menor a mayor</option>
+                <option value="PRECIO_DESC">Precio: mayor a menor</option>
+                <option value="DURACION" id="opcionDuracion">Duración</option>
+            </select>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3" id="resultadosCatalogo"></div>
+<partial name="_Paginacion" model="@("pag")" />
+@section Scripts {
+    <script src="~/js/catalogo.js" asp-append-version="true"></script>
+}

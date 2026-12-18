@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Mi disponibilidad";
+}
+<h1 class="h3 th-titulo mb-1"><i class="bi bi-clock"></i> Mi disponibilidad</h1>
+<p class="th-subtitulo mb-4">Define las franjas semanales en las que puedes atender y bloquea fechas puntuales. Los clientes solo ven horarios dentro de estas franjas.</p>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="th-card p-4 mb-3">
+            <h2 class="h6 text-uppercase text-muted">Franjas semanales</h2>
+            <form class="row g-2 align-items-end mb-3" id="formFranja" autocomplete="off">
+                <input type="hidden" id="idDisponibilidad" value="0" />
+                <div class="col-md-4">
+                    <label class="form-label small mb-1" for="diaSemana">Día</label>
+                    <select class="form-select" id="diaSemana">
+                        <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option>
+                        <option value="5">Viernes</option><option value="6">Sábado</option><option value="7">Domingo</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3"><label class="form-label small mb-1" for="franjaInicio">Desde</label><input type="time" class="form-control" id="franjaInicio" step="1800" value="08:00" /></div>
+                <div class="col-6 col-md-3"><label class="form-label small mb-1" for="franjaFin">Hasta</label><input type="time" class="form-control" id="franjaFin" step="1800" value="13:00" /></div>
+                <div class="col-md-2 d-grid"><button type="submit" class="btn btn-primary" id="btnGuardarFranja">Agregar</button></div>
+            </form>
+            <div class="row g-2" id="gridSemana"></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="th-card p-4">
+            <h2 class="h6 text-uppercase text-muted">Bloquear una fecha</h2>
+            <form id="formBloqueo" autocomplete="off">
+                <div class="mb-2"><label class="form-label small mb-1" for="bloqueoFecha">Fecha</label><input type="text" class="form-control" id="bloqueoFecha" /></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label small mb-1" for="bloqueoInicio">Desde</label><input type="time" class="form-control" id="bloqueoInicio" step="1800" value="08:00" /></div>
+                    <div class="col-6"><label class="form-label small mb-1" for="bloqueoFin">Hasta</label><input type="time" class="form-control" id="bloqueoFin" step="1800" value="18:00" /></div>
+                </div>
+                <div class="mb-3"><label class="form-label small mb-1" for="bloqueoMotivo">Motivo (opcional)</label><input class="form-control" id="bloqueoMotivo" maxlength="150" /></div>
+                <button type="submit" class="btn btn-outline-primary w-100">Bloquear</button>
+            </form>
+            <hr />
+            <h3 class="h6 text-muted">Bloqueos próximos</h3>
+            <div id="listaBloqueos"></div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/disponibilidad.js" asp-append-version="true"></script>
+}

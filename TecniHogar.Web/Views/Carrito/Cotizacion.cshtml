@@ -1,0 +1,46 @@
+@model CarritoVM
+@{
+    ViewData["Title"] = "Cotización";
+    var cot = Model.Cotizacion;
+    var distrito = Model.Distritos.FirstOrDefault(d => d.IdDistrito == Model.IdDistrito)?.Nombre ?? "—";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 no-imprimir">
+    <h1 class="h3 th-titulo mb-0"><i class="bi bi-receipt"></i> Cotización detallada</h1>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary js-imprimir"><i class="bi bi-printer"></i> Imprimir</button>
+        <a class="btn btn-outline-primary" asp-action="Index"><i class="bi bi-arrow-left"></i> Volver al carrito</a>
+    </div>
+</div>
+<div class="th-card p-4">
+    <div class="d-flex justify-content-between mb-3">
+        <div><strong>TecniHogar</strong><div class="small text-muted">Cotización referencial · @DateTime.Now.FechaHora()</div></div>
+        <div class="text-end small text-muted">Distrito: @distrito<br />@(Model.Carrito.NombreTecnico is null ? "Técnico: por elegir" : "Técnico: " + Model.Carrito.NombreTecnico)</div>
+    </div>
+    @if (cot.Servicios.Count == 0 && cot.Materiales.Count == 0)
+    {
+        <div class="th-vacio"><i class="bi bi-cart"></i>Tu carrito está vacío.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table th-tabla">
+                <thead><tr><th>Descripción</th><th class="text-center">Cant.</th><th class="text-end">P. unitario</th><th class="text-end">Importe</th></tr></thead>
+                <tbody>
+                    @foreach (var s in cot.Servicios)
+                    {
+                        <tr class="@(s.Activo ? "" : "text-muted text-decoration-line-through")"><td>@s.Nombre <small class="text-muted">· @s.Especialidad · @Formato.Duracion(s.DuracionMinutos)</small></td><td class="text-center">@s.Cantidad</td><td class="text-end">@s.PrecioUnitario.Moneda()</td><td class="text-end">@s.Subtotal.Moneda()</td></tr>
+                    }
+                    @foreach (var m in cot.Materiales)
+                    {
+                        <tr class="@(m.Activo ? "" : "text-muted text-decoration-line-through")"><td>@m.Nombre <small class="text-muted">· @m.Codigo</small></td><td class="text-center">@m.Cantidad @m.UnidadMedida</td><td class="text-end">@m.PrecioUnitario.Moneda()</td><td class="text-end">@m.Subtotal.Moneda()</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="row justify-content-end"><div class="col-md-6 col-lg-5"><partial name="_Totales" model="cot" /></div></div>
+        <p class="small text-muted mt-3 mb-0">Los precios incluyen IGV. El anticipo se paga al reservar y el saldo al finalizar el servicio según el costo final acordado con el técnico.</p>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/comprobante.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,45 @@
+@using System.Globalization
+@model ClienteFila
+@{
+    var distritos = (IEnumerable<DistritoFila>)ViewBag.Distritos;
+    var esNuevo = Model.IdCliente == 0;
+}
+<form novalidate>
+    <div class="modal-header">
+        <h5 class="modal-title">@(esNuevo ? "Nuevo cliente" : "Editar cliente")</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+    </div>
+    <div class="modal-body">
+        <input type="hidden" name="IdCliente" value="@Model.IdCliente" />
+        <input type="hidden" name="Latitud" value="@Model.Latitud?.ToString("0.000000", CultureInfo.InvariantCulture)" />
+        <input type="hidden" name="Longitud" value="@Model.Longitud?.ToString("0.000000", CultureInfo.InvariantCulture)" />
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="TipoDocumento">Tipo de documento</label>
+                <select class="form-select" id="TipoDocumento" name="TipoDocumento">
+                    <option value="DNI" selected="@(Model.TipoDocumento == "DNI")">DNI</option>
+                    <option value="CE" selected="@(Model.TipoDocumento == "CE")">Carné de extranjería</option>
+                    <option value="PAS" selected="@(Model.TipoDocumento == "PAS")">Pasaporte</option>
+                </select>
+            </div>
+            <div class="col-md-4"><label class="form-label" for="NumeroDocumento">Número</label><input class="form-control" id="NumeroDocumento" name="NumeroDocumento" value="@Model.NumeroDocumento" maxlength="15" required /></div>
+            <div class="col-md-4"><label class="form-label" for="Telefono">Celular</label><input class="form-control" id="Telefono" name="Telefono" value="@Model.Telefono" maxlength="9" inputmode="numeric" required /></div>
+            <div class="col-md-6"><label class="form-label" for="Nombres">Nombres</label><input class="form-control" id="Nombres" name="Nombres" value="@Model.Nombres" maxlength="80" required /></div>
+            <div class="col-md-6"><label class="form-label" for="Apellidos">Apellidos</label><input class="form-control" id="Apellidos" name="Apellidos" value="@Model.Apellidos" maxlength="80" required /></div>
+            <div class="col-12"><label class="form-label" for="Correo">Correo electrónico</label><input class="form-control" type="email" id="Correo" name="Correo" value="@Model.Correo" maxlength="120" required /></div>
+            <div class="col-md-5">
+                <label class="form-label" for="IdDistrito">Distrito</label>
+                <select class="form-select js-select2" id="IdDistrito" name="IdDistrito" required>
+                    @foreach (var d in distritos) { <option value="@d.IdDistrito" selected="@(d.IdDistrito == Model.IdDistrito)">@d.Nombre</option> }
+                </select>
+            </div>
+            <div class="col-md-7"><label class="form-label" for="Direccion">Dirección</label><input class="form-control" id="Direccion" name="Direccion" value="@Model.Direccion" maxlength="200" required /></div>
+            <div class="col-12"><label class="form-label" for="Referencia">Referencia</label><input class="form-control" id="Referencia" name="Referencia" value="@Model.Referencia" maxlength="150" /></div>
+            @if (esNuevo) { <div class="col-12"><div class="alert alert-info py-2 small mb-0">Al guardar se generará una contraseña temporal que podrás entregar al cliente.</div></div> }
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+</form>

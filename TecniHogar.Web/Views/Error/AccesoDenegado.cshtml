@@ -1,0 +1,18 @@
+@{
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_LayoutPublico";
+    ViewData["Title"] = "Acceso denegado";
+}
+<div class="text-center py-5">
+    <i class="bi bi-shield-lock display-1 text-danger"></i>
+    <h1 class="h3 th-titulo mt-2">No tienes permiso para ver esta página</h1>
+    @if (User.EsTecnicoPendiente())
+    {
+        <p class="th-subtitulo">Tu cuenta está en proceso de verificación. Mientras tanto puedes completar tu perfil y subir tus documentos.</p>
+        <a class="btn btn-primary" asp-controller="Documento" asp-action="Index"><i class="bi bi-file-earmark-check"></i> Ir a mis documentos</a>
+    }
+    else
+    {
+        <p class="th-subtitulo">Tu rol no tiene acceso a este recurso.</p>
+        <a class="btn btn-primary" asp-controller="Inicio" asp-action="Index"><i class="bi bi-house-door"></i> Volver al inicio</a>
+    }
+</div>

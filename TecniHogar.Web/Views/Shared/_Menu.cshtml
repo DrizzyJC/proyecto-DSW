@@ -1,0 +1,49 @@
+@{
+    var controlador = (ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty).ToLowerInvariant();
+    string Activo(params string[] nombres) => nombres.Contains(controlador) ? "active" : string.Empty;
+}
+<ul class="navbar-nav me-auto mb-2 mb-lg-0">
+    <li class="nav-item"><a class="nav-link @Activo("inicio")" asp-controller="Inicio" asp-action="Index"><i class="bi bi-speedometer2"></i> Inicio</a></li>
+    @if (User.EsTecnicoPendiente())
+    {
+        <li class="nav-item"><a class="nav-link @Activo("documento")" asp-controller="Documento" asp-action="Index"><i class="bi bi-file-earmark-check"></i> Documentos</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("perfil")" asp-controller="Perfil" asp-action="Index"><i class="bi bi-person-badge"></i> Mi perfil</a></li>
+    }
+    else if (User.IsInRole(Roles.Cliente))
+    {
+        <li class="nav-item"><a class="nav-link @Activo("catalogo")" asp-controller="Catalogo" asp-action="Index"><i class="bi bi-grid"></i> Catálogo</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("tecnico")" asp-controller="Tecnico" asp-action="Buscar"><i class="bi bi-search"></i> Técnicos</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("reserva")" asp-controller="Reserva" asp-action="MisReservas"><i class="bi bi-calendar-check"></i> Mis reservas</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("reclamo")" asp-controller="Reclamo" asp-action="Mis"><i class="bi bi-chat-left-text"></i> Mis reclamos</a></li>
+    }
+    else if (User.IsInRole(Roles.Tecnico))
+    {
+        <li class="nav-item"><a class="nav-link @Activo("solicitud")" asp-controller="Solicitud" asp-action="Index"><i class="bi bi-inbox"></i> Solicitudes</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("servicio")" asp-controller="Servicio" asp-action="EnCurso"><i class="bi bi-tools"></i> En curso</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("agenda")" asp-controller="Agenda" asp-action="Index"><i class="bi bi-calendar3"></i> Agenda</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("disponibilidad")" asp-controller="Disponibilidad" asp-action="Index"><i class="bi bi-clock"></i> Disponibilidad</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("historial")" asp-controller="Historial" asp-action="Index"><i class="bi bi-clock-history"></i> Historial</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("reporte")" asp-controller="Reporte" asp-action="Index"><i class="bi bi-bar-chart"></i> Reportes</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("documento")" asp-controller="Documento" asp-action="Index"><i class="bi bi-file-earmark-check"></i> Documentos</a></li>
+    }
+    else if (User.IsInRole(Roles.Administrador))
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle @Activo("especialidad", "servicio", "material", "distrito", "cliente", "tecnicoadmin", "usuario")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear"></i> Mantenimientos</a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" asp-controller="Especialidad" asp-action="Index">Especialidades</a></li>
+                <li><a class="dropdown-item" asp-controller="Servicio" asp-action="Index">Servicios</a></li>
+                <li><a class="dropdown-item" asp-controller="Material" asp-action="Index">Materiales</a></li>
+                <li><a class="dropdown-item" asp-controller="Distrito" asp-action="Index">Distritos de cobertura</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li><a class="dropdown-item" asp-controller="Cliente" asp-action="Index">Clientes</a></li>
+                <li><a class="dropdown-item" asp-controller="TecnicoAdmin" asp-action="Index">Técnicos</a></li>
+                <li><a class="dropdown-item" asp-controller="Usuario" asp-action="Index">Usuarios</a></li>
+            </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link @Activo("verificacion")" asp-controller="Verificacion" asp-action="Index"><i class="bi bi-patch-check"></i> Verificación</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("reservaadmin")" asp-controller="ReservaAdmin" asp-action="Index"><i class="bi bi-calendar-week"></i> Reservas</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("reclamoadmin")" asp-controller="ReclamoAdmin" asp-action="Index"><i class="bi bi-chat-left-text"></i> Reclamos</a></li>
+        <li class="nav-item"><a class="nav-link @Activo("reporte")" asp-controller="Reporte" asp-action="Index"><i class="bi bi-bar-chart"></i> Reportes</a></li>
+    }
+</ul>

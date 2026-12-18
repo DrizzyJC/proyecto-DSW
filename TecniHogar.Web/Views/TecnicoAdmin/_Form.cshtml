@@ -1,0 +1,54 @@
+@using System.Globalization
+@model TecnicoFila
+@{
+    var especialidades = (IEnumerable<EspecialidadFila>)ViewBag.Especialidades;
+    var distritos = (IEnumerable<DistritoFila>)ViewBag.Distritos;
+    var esNuevo = Model.IdTecnico == 0;
+    var idsEspecialidad = (Model.IdsEspecialidad ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var idsDistrito = (Model.IdsDistrito ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+<form novalidate>
+    <div class="modal-header">
+        <h5 class="modal-title">@(esNuevo ? "Nuevo técnico" : "Editar técnico")</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+    </div>
+    <div class="modal-body">
+        <input type="hidden" name="IdTecnico" value="@Model.IdTecnico" />
+        <input type="hidden" name="Latitud" value="@Model.Latitud?.ToString("0.000000", CultureInfo.InvariantCulture)" />
+        <input type="hidden" name="Longitud" value="@Model.Longitud?.ToString("0.000000", CultureInfo.InvariantCulture)" />
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="TipoDocumento">Tipo de documento</label>
+                <select class="form-select" id="TipoDocumento" name="TipoDocumento">
+                    <option value="DNI" selected="@(Model.TipoDocumento == "DNI")">DNI</option>
+                    <option value="CE" selected="@(Model.TipoDocumento == "CE")">Carné de extranjería</option>
+                    <option value="PAS" selected="@(Model.TipoDocumento == "PAS")">Pasaporte</option>
+                </select>
+            </div>
+            <div class="col-md-4"><label class="form-label" for="NumeroDocumento">Número</label><input class="form-control" id="NumeroDocumento" name="NumeroDocumento" value="@Model.NumeroDocumento" maxlength="15" required /></div>
+            <div class="col-md-4"><label class="form-label" for="Telefono">Celular</label><input class="form-control" id="Telefono" name="Telefono" value="@Model.Telefono" maxlength="9" inputmode="numeric" required /></div>
+            <div class="col-md-6"><label class="form-label" for="Nombres">Nombres</label><input class="form-control" id="Nombres" name="Nombres" value="@Model.Nombres" maxlength="80" required /></div>
+            <div class="col-md-6"><label class="form-label" for="Apellidos">Apellidos</label><input class="form-control" id="Apellidos" name="Apellidos" value="@Model.Apellidos" maxlength="80" required /></div>
+            <div class="col-md-8"><label class="form-label" for="Correo">Correo electrónico</label><input class="form-control" type="email" id="Correo" name="Correo" value="@Model.Correo" maxlength="120" required /></div>
+            <div class="col-md-4"><label class="form-label" for="AniosExperiencia">Años de experiencia</label><input class="form-control" type="number" id="AniosExperiencia" name="AniosExperiencia" min="0" max="60" value="@Model.AniosExperiencia" required /></div>
+            <div class="col-md-6">
+                <label class="form-label" for="especialidades">Especialidades</label>
+                <select class="form-select js-select2" id="especialidades" name="especialidades" multiple data-placeholder="Selecciona una o más" required>
+                    @foreach (var e in especialidades) { <option value="@e.IdEspecialidad" selected="@idsEspecialidad.Contains(e.IdEspecialidad.ToString())">@e.Nombre</option> }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="distritos">Distritos de atención</label>
+                <select class="form-select js-select2" id="distritos" name="distritos" multiple data-placeholder="Selecciona uno o más" required>
+                    @foreach (var d in distritos) { <option value="@d.IdDistrito" selected="@idsDistrito.Contains(d.IdDistrito)">@d.Nombre</option> }
+                </select>
+            </div>
+            <div class="col-12"><label class="form-label" for="Descripcion">Descripción</label><textarea class="form-control" id="Descripcion" name="Descripcion" rows="3" maxlength="500" required>@Model.Descripcion</textarea></div>
+            @if (esNuevo) { <div class="col-12"><div class="alert alert-info py-2 small mb-0">Se generará una contraseña temporal. El técnico deberá subir sus documentos para ser verificado.</div></div> }
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+</form>

@@ -1,0 +1,13 @@
+@model decimal
+@{
+    var llenas = (int)Math.Floor(Model);
+    var media = Model - llenas >= 0.5m;
+}
+<span class="th-estrellas" title="@Formato.Puntaje(Model) de 5">
+    @for (var i = 1; i <= 5; i++)
+    {
+        if (i <= llenas) { <i class="bi bi-star-fill"></i> }
+        else if (i == llenas + 1 && media) { <i class="bi bi-star-half"></i> }
+        else { <i class="bi bi-star"></i> }
+    }
+</span>

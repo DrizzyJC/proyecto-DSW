@@ -1,0 +1,122 @@
+@model InicioVM
+@{
+    ViewData["Title"] = "Inicio";
+}
+<h1 class="h3 th-titulo mb-1">Hola, @User.ObtenerNombre()</h1>
+<p class="th-subtitulo mb-4">Este es el resumen de tu actividad.</p>
+
+@if (Model.Pendiente)
+{
+    <div class="alert alert-warning d-flex gap-3 align-items-start">
+        <i class="bi bi-hourglass-split fs-3"></i>
+        <div>
+            <h2 class="h5 alert-heading">Tu cuenta está en verificación</h2>
+            <p class="mb-2">Para empezar a recibir solicitudes necesitamos validar tu identidad. Sube tu DNI, antecedentes y certificado y un administrador los revisará.</p>
+            <a class="btn btn-warning btn-sm" asp-controller="Documento" asp-action="Index"><i class="bi bi-file-earmark-arrow-up"></i> Subir mis documentos</a>
+        </div>
+    </div>
+}
+else if (Model.Cliente is not null)
+{
+    var panel = Model.Cliente;
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-4"><div class="th-card th-kpi"><div class="valor">@panel.Kpis.ReservasActivas</div><div class="etiqueta">Reservas activas</div></div></div>
+        <div class="col-6 col-lg-4"><div class="th-card th-kpi"><div class="valor">@panel.Kpis.ServiciosCompletados</div><div class="etiqueta">Servicios completados</div></div></div>
+        <div class="col-12 col-lg-4"><div class="th-card th-kpi"><div class="valor">@panel.Kpis.SaldosPendientes</div><div class="etiqueta">Saldos por pagar</div></div></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="th-card p-4 h-100">
+                <h2 class="h5 th-titulo">Tu próxima reserva</h2>
+                @if (panel.Proxima is null)
+                {
+                    <div class="th-vacio"><i class="bi bi-calendar2-x"></i>Aún no tienes reservas próximas.</div>
+                }
+                else
+                {
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-semibold">@panel.Proxima.NumeroReserva</div>
+                            <div class="th-subtitulo">@panel.Proxima.Fecha.Fecha() · @panel.Proxima.HoraInicio.Hora()</div>
+                            <div class="th-subtitulo">Técnico: @panel.Proxima.Tecnico</div>
+                        </div>
+                        @await Html.PartialAsync("_EstadoBadge", panel.Proxima.Estado)
+                    </div>
+                    <a class="btn btn-outline-primary btn-sm mt-3" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@panel.Proxima.IdReserva">Ver detalle</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="th-card p-4 h-100">
+                <h2 class="h5 th-titulo">¿Qué necesitas hoy?</h2>
+                <div class="d-grid gap-2 mt-3">
+                    <a class="btn btn-primary" asp-controller="Catalogo" asp-action="Index"><i class="bi bi-grid"></i> Explorar el catálogo</a>
+                    <a class="btn btn-outline-primary" asp-controller="Tecnico" asp-action="Buscar"><i class="bi bi-search"></i> Buscar técnicos</a>
+                    <a class="btn btn-outline-secondary" asp-controller="Reserva" asp-action="MisReservas"><i class="bi bi-calendar-check"></i> Mis reservas</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.Tecnico is not null)
+{
+    var panel = Model.Tecnico;
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><a class="text-decoration-none" asp-controller="Solicitud" asp-action="Index"><div class="th-card th-card-hover th-kpi"><div class="valor">@panel.Kpis.SolicitudesPendientes</div><div class="etiqueta">Solicitudes por responder</div></div></a></div>
+        <div class="col-6 col-lg-3"><div class="th-card th-kpi"><div class="valor">@panel.Kpis.ServiciosMes</div><div class="etiqueta">Servicios del mes</div></div></div>
+        <div class="col-6 col-lg-3"><div class="th-card th-kpi"><div class="valor">@panel.Kpis.IngresosMes.Moneda()</div><div class="etiqueta">Ingresos del mes</div></div></div>
+        <div class="col-6 col-lg-3"><div class="th-card th-kpi"><div class="valor">@Formato.Puntaje(panel.Kpis.PuntajePromedio) <small class="fs-6 text-muted">/ 5</small></div><div class="etiqueta">@panel.Kpis.TotalCalificaciones calificaciones</div></div></div>
+    </div>
+    <div class="th-card p-4">
+        <h2 class="h5 th-titulo">Próximos servicios</h2>
+        @if (panel.Proximos.Count == 0)
+        {
+            <div class="th-vacio"><i class="bi bi-calendar2-x"></i>No tienes servicios programados.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table th-tabla align-middle mb-0">
+                    <thead><tr><th>Reserva</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var servicio in panel.Proximos)
+                        {
+                            <tr>
+                                <td>@servicio.NumeroReserva</td>
+                                <td>@servicio.Fecha.Fecha()</td>
+                                <td>@servicio.HoraInicio.Hora()</td>
+                                <td>@servicio.Cliente</td>
+                                <td>@await Html.PartialAsync("_EstadoBadge", servicio.Estado)</td>
+                                <td class="text-end"><a class="btn btn-outline-primary btn-sm" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@servicio.IdReserva">Ver</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+else if (Model.Administrador is not null)
+{
+    var kpis = Model.Administrador.Kpis;
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg"><div class="th-card th-kpi"><div class="valor">@kpis.ReservasMes</div><div class="etiqueta">Reservas del mes</div></div></div>
+        <div class="col-6 col-lg"><div class="th-card th-kpi"><div class="valor">@kpis.IngresosMes.Moneda()</div><div class="etiqueta">Ingresos del mes</div></div></div>
+        <div class="col-6 col-lg"><div class="th-card th-kpi"><div class="valor">@kpis.TecnicosVerificados</div><div class="etiqueta">Técnicos verificados</div></div></div>
+        <div class="col-6 col-lg"><a class="text-decoration-none" asp-controller="Verificacion" asp-action="Index"><div class="th-card th-card-hover th-kpi"><div class="valor">@kpis.TecnicosPendientes</div><div class="etiqueta">Técnicos por verificar</div></div></a></div>
+        <div class="col-12 col-lg"><a class="text-decoration-none" asp-controller="ReclamoAdmin" asp-action="Index"><div class="th-card th-card-hover th-kpi"><div class="valor">@kpis.ReclamosAbiertos</div><div class="etiqueta">Reclamos abiertos</div></div></a></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-8"><div class="th-card p-3"><h2 class="h6 th-titulo">Reservas registradas (últimos 30 días)</h2><div class="th-grafico"><canvas id="graficoDias"></canvas></div></div></div>
+        <div class="col-lg-4"><div class="th-card p-3"><h2 class="h6 th-titulo">Reservas por estado</h2><div class="th-grafico"><canvas id="graficoEstados"></canvas></div></div></div>
+        <div class="col-12"><div class="th-card p-3"><h2 class="h6 th-titulo">Servicios más contratados</h2><div class="th-grafico"><canvas id="graficoServicios"></canvas></div></div></div>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.Administrador is not null)
+    {
+        <script src="~/lib/chartjs/chart.umd.min.js"></script>
+        <script src="~/js/inicio.js" asp-append-version="true"></script>
+    }
+}

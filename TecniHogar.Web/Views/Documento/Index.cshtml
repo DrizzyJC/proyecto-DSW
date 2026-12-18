@@ -1,0 +1,106 @@
+@model List<DocumentoFila>
+@{
+    ViewData["Title"] = "Mis documentos";
+    var tecnico = (TecnicoFila?)ViewBag.Tecnico;
+    var estadoVerificacion = tecnico?.EstadoVerificacion ?? "PENDIENTE";
+    var puedeSubir = estadoVerificacion is "PENDIENTE" or "EN_REVISION" or "OBSERVADO";
+    var tipos = new (string Codigo, string Nombre, string Ayuda, bool Obligatorio)[]
+    {
+        ("DNI", "DNI (ambas caras)", "Imagen o PDF legible de tu documento de identidad.", true),
+        ("ANTECEDENTES", "Certificado de antecedentes", "Policiales o penales, con vigencia reciente.", true),
+        ("CERTIFICADO", "Certificado o constancia", "De estudios técnicos o de experiencia laboral.", true),
+        ("FOTO", "Foto personal", "Opcional. Una foto clara de tu rostro.", false)
+    };
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 th-titulo mb-1"><i class="bi bi-file-earmark-check"></i> Mis documentos</h1>
+        <p class="th-subtitulo mb-0">Sube los documentos obligatorios para que un administrador verifique tu cuenta.</p>
+    </div>
+    <div>Estado de verificación: @await Html.PartialAsync("_EstadoBadge", estadoVerificacion)</div>
+</div>
+
+@if (estadoVerificacion == "OBSERVADO")
+{
+    <div class="alert alert-warning">Uno de tus documentos fue observado. Revisa el motivo y vuelve a subirlo.</div>
+}
+else if (estadoVerificacion == "EN_REVISION")
+{
+    <div class="alert alert-info">Recibimos tus documentos. Un administrador los está revisando.</div>
+}
+else if (estadoVerificacion == "VERIFICADO")
+{
+    <div class="alert alert-success">Tu cuenta está verificada. Ya puedes configurar tu disponibilidad y recibir solicitudes.</div>
+}
+else if (estadoVerificacion == "RECHAZADO")
+{
+    <div class="alert alert-danger">Tu verificación fue rechazada. Comunícate con el administrador para más información.</div>
+}
+
+<div class="row g-3 mb-4">
+    @foreach (var tipo in tipos)
+    {
+        var vigente = Model.FirstOrDefault(d => d.TipoDocumento == tipo.Codigo && d.EsVigente);
+        <div class="col-md-6">
+            <div class="th-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h2 class="h6 mb-0">@tipo.Nombre @if (tipo.Obligatorio) { <span class="text-danger">*</span> }</h2>
+                        <small class="text-muted">@tipo.Ayuda</small>
+                    </div>
+                    @if (vigente is not null) { @await Html.PartialAsync("_EstadoBadge", vigente.Estado) }
+                    else { <span class="badge text-bg-light">Sin cargar</span> }
+                </div>
+                @if (vigente is not null)
+                {
+                    <div class="small mt-2">
+                        <i class="bi bi-paperclip"></i> @vigente.NombreOriginal · @vigente.FechaSubida.FechaHora()
+                        <a class="ms-2" target="_blank" rel="noopener" asp-controller="Documento" asp-action="Ver" asp-route-id="@vigente.IdDocumento">Ver</a>
+                    </div>
+                    @if (vigente.Estado == "RECHAZADO" && !string.IsNullOrEmpty(vigente.Observacion))
+                    {
+                        <div class="alert alert-danger py-1 px-2 small mt-2 mb-0"><strong>Motivo:</strong> @vigente.Observacion</div>
+                    }
+                }
+                @if (puedeSubir)
+                {
+                    <form class="js-form-documento mt-3 d-flex gap-2" data-tipo="@tipo.Codigo">
+                        <input type="file" class="form-control form-control-sm" name="archivo" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/png,image/jpeg" required />
+                        <button type="submit" class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-upload"></i> @(vigente is null ? "Subir" : "Reemplazar")</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<div class="th-card p-3">
+    <h2 class="h6 th-titulo">Historial de cargas</h2>
+    @if (Model.Count == 0)
+    {
+        <div class="th-vacio"><i class="bi bi-folder2-open"></i>Aún no has subido documentos.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table th-tabla align-middle mb-0">
+                <thead><tr><th>Tipo</th><th>Archivo</th><th>Subido</th><th>Estado</th><th>Revisión</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model)
+                    {
+                        <tr>
+                            <td>@d.TipoDocumento</td>
+                            <td>@d.NombreOriginal <small class="text-muted">(@(d.TamanoBytes / 1024) KB)</small></td>
+                            <td>@d.FechaSubida.FechaHora()</td>
+                            <td>@await Html.PartialAsync("_EstadoBadge", d.Estado)</td>
+                            <td>@d.FechaRevision.FechaHora() @if (!string.IsNullOrEmpty(d.Observacion)) { <div class="small text-danger">@d.Observacion</div> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/documento.js" asp-append-version="true"></script>
+}

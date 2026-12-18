@@ -1,0 +1,83 @@
+@model TecnicoPerfil
+@{
+    ViewData["Title"] = $"{Model.Nombres} {Model.Apellidos}";
+    var calificaciones = (Paginado<CalificacionFila>)ViewBag.Calificaciones;
+    var carrito = (Carrito)ViewBag.Carrito;
+    int dias = (int)ViewBag.DiasMaximo;
+}
+@section Estilos {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Buscar">Técnicos</a></li><li class="breadcrumb-item active">@Model.Nombres @Model.Apellidos</li></ol></nav>
+
+<div class="row g-3" id="perfilTecnico" data-id="@Model.IdTecnico" data-dias="@dias" data-lat="@Model.Latitud" data-lng="@Model.Longitud">
+    <div class="col-lg-7">
+        <div class="th-card p-4 mb-3">
+            <div class="d-flex gap-3 align-items-center">
+                @if (!string.IsNullOrEmpty(Model.FotoRuta)) { <img class="th-foto th-foto-lg" src="@Model.FotoRuta" alt="Foto de @Model.Nombres" /> }
+                else { <span class="th-avatar th-avatar-lg">@Model.Nombres[0]</span> }
+                <div>
+                    <h1 class="h3 th-titulo mb-1">@Model.Nombres @Model.Apellidos <i class="bi bi-patch-check-fill text-primary" title="Técnico verificado"></i></h1>
+                    <div>@await Html.PartialAsync("_Estrellas", Model.PuntajePromedio) <span class="ms-1">@Formato.Puntaje(Model.PuntajePromedio)</span> <span class="text-muted">(@Model.TotalCalificaciones calificaciones)</span></div>
+                    <div class="th-subtitulo"><i class="bi bi-briefcase"></i> @Model.AniosExperiencia años de experiencia</div>
+                </div>
+            </div>
+            <p class="mt-3 mb-2">@Model.Descripcion</p>
+            <div class="mb-2">
+                <span class="small text-muted d-block">Especialidades</span>
+                @foreach (var e in Model.Especialidades) { <span class="badge text-bg-primary me-1"><i class="bi @e.Icono"></i> @e.Nombre</span> }
+            </div>
+            <div>
+                <span class="small text-muted d-block">Distritos de atención</span>
+                @foreach (var d in Model.Distritos) { <span class="badge text-bg-light border me-1">@d.Nombre</span> }
+            </div>
+        </div>
+
+        <div class="th-card p-4">
+            <h2 class="h5 th-titulo">Calificaciones recientes</h2>
+            <div id="listaCalificaciones">
+                @if (calificaciones.Items.Count == 0)
+                {
+                    <div class="th-vacio"><i class="bi bi-star"></i>Aún no tiene calificaciones.</div>
+                }
+                @foreach (var c in calificaciones.Items)
+                {
+                    <div class="border-bottom py-2">
+                        <div class="d-flex justify-content-between">
+                            <span>@await Html.PartialAsync("_Estrellas", (decimal)c.Puntuacion) <strong class="ms-1">@c.Cliente</strong></span>
+                            <small class="text-muted">@c.Fecha.Fecha()</small>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(c.Comentario)) { <div class="small">@c.Comentario</div> }
+                    </div>
+                }
+            </div>
+            @if (calificaciones.Total > calificaciones.Items.Count)
+            {
+                <button type="button" class="btn btn-link px-0" id="btnMasCalificaciones" data-pagina="1">Ver más calificaciones</button>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="th-card p-4 mb-3">
+            <h2 class="h5 th-titulo">Reserva con este técnico</h2>
+            @if (!carrito.Items.Any(i => i.Tipo == "S"))
+            {
+                <div class="alert alert-info py-2 small">Aún no agregaste servicios al carrito. Puedes <a asp-controller="Catalogo" asp-action="Index">elegirlos en el catálogo</a> y volver aquí; igual puedes revisar los horarios.</div>
+            }
+            <label class="form-label" for="fechaReserva">Elige el día</label>
+            <input type="text" class="form-control mb-3" id="fechaReserva" placeholder="Selecciona una fecha" />
+            <div id="horariosLibres" class="d-flex flex-wrap gap-2 mb-3"></div>
+            <small class="text-muted d-block mb-3" id="duracionTexto"></small>
+            <button type="button" class="btn btn-primary w-100 btn-lg" id="btnContratar"><i class="bi bi-calendar-plus"></i> Contratar con este técnico</button>
+        </div>
+        @if (Model.Latitud.HasValue)
+        {
+            <div class="th-card p-2"><div id="mapaTecnico" class="th-mapa-sm"></div></div>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/tecnico-perfil.js" asp-append-version="true"></script>
+}

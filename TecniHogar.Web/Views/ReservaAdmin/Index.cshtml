@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Reservas";
+    var especialidades = (IEnumerable<EspecialidadFila>)ViewBag.Especialidades;
+    var distritos = (IEnumerable<DistritoFila>)ViewBag.Distritos;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 th-titulo mb-0"><i class="bi bi-calendar-week"></i> Supervisión de reservas</h1>
+    <div class="th-card px-3 py-2"><span class="small text-muted">Monto del filtro actual</span> <strong class="ms-2" id="montoTotal">S/ 0.00</strong></div>
+</div>
+<form class="th-card p-3 mb-3" id="filtros" autocomplete="off">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small mb-1" for="buscar">Buscar</label><input type="search" class="form-control" id="buscar" placeholder="N.° de reserva, cliente o técnico" /></div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1" for="estados">Estado</label>
+            <select class="form-select" id="estados"><option value="">Todos</option><option value="1">Pendiente</option><option value="2">Confirmada</option><option value="3">En proceso</option><option value="4">Finalizada</option><option value="5">Completada</option><option value="6">Rechazada</option><option value="7">Cancelada</option><option value="8">Vencida</option></select>
+        </div>
+        <div class="col-md-2"><label class="form-label small mb-1" for="idEspecialidad">Especialidad</label><select class="form-select js-select2" id="idEspecialidad" data-placeholder="Todas"><option value=""></option>@foreach (var e in especialidades) { <option value="@e.IdEspecialidad">@e.Nombre</option> }</select></div>
+        <div class="col-md-2"><label class="form-label small mb-1" for="idDistrito">Distrito</label><select class="form-select js-select2" id="idDistrito" data-placeholder="Todos"><option value=""></option>@foreach (var d in distritos) { <option value="@d.IdDistrito">@d.Nombre</option> }</select></div>
+        <div class="col-6 col-md-1"><label class="form-label small mb-1" for="desde">Desde</label><input type="text" class="form-control" id="desde" /></div>
+        <div class="col-6 col-md-1"><label class="form-label small mb-1" for="hasta">Hasta</label><input type="text" class="form-control" id="hasta" /></div>
+        <div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-secondary" id="btnLimpiar" title="Limpiar filtros"><i class="bi bi-eraser"></i></button></div>
+    </div>
+</form>
+<div class="th-card">
+    <div class="table-responsive">
+        <table class="table th-tabla table-hover align-middle mb-0">
+            <thead><tr><th>Reserva</th><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Técnico</th><th>Distrito</th><th>Estado</th><th class="text-end">Importe</th><th></th></tr></thead>
+            <tbody id="tablaReservas"></tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Paginacion" model="@("pag")" />
+@section Scripts {
+    <script src="~/js/reserva-acciones.js" asp-append-version="true"></script>
+    <script src="~/js/reserva-admin.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,93 @@
+@model CheckoutVM
+@{
+    ViewData["Title"] = "Reservar y pagar";
+    var tecnico = Model.Tecnico;
+    var cot = Model.Cotizacion;
+}
+<h1 class="h3 th-titulo mb-3"><i class="bi bi-calendar-plus"></i> Reservar y pagar</h1>
+<div class="row g-3" id="checkout" data-tecnico="@tecnico.IdTecnico" data-duracion="@cot.DuracionMinutos"
+     data-min="@Model.FechaMinima" data-max="@Model.FechaMaxima" data-fecha="@Model.Carrito.Fecha" data-hora="@Model.Carrito.Hora">
+    <div class="col-lg-8">
+        <div class="th-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex gap-3 align-items-center">
+                    @if (!string.IsNullOrEmpty(tecnico.FotoRuta)) { <img class="th-foto" src="@tecnico.FotoRuta" alt="" /> }
+                    else { <span class="th-avatar">@tecnico.Nombres[0]</span> }
+                    <div>
+                        <div class="text-muted small">1. Técnico</div>
+                        <div class="fw-semibold">@tecnico.Nombres @tecnico.Apellidos <i class="bi bi-patch-check-fill text-primary"></i></div>
+                        <div>@await Html.PartialAsync("_Estrellas", tecnico.PuntajePromedio) <small class="text-muted">@Formato.Puntaje(tecnico.PuntajePromedio) (@tecnico.TotalCalificaciones)</small></div>
+                    </div>
+                </div>
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="Tecnico" asp-action="Buscar">Cambiar técnico</a>
+            </div>
+        </div>
+
+        <div class="th-card p-3 mb-3">
+            <div class="text-muted small mb-2">2. Fecha y horario</div>
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label" for="fechaServicio">Día del servicio</label>
+                    <input type="text" class="form-control" id="fechaServicio" placeholder="Selecciona una fecha" />
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label">Horarios disponibles</label>
+                    <div id="horariosLibres" class="d-flex flex-wrap gap-2"><small class="text-muted">Elige primero el día.</small></div>
+                    <small class="text-muted d-block mt-2">Duración estimada: @Formato.Duracion(cot.DuracionMinutos)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="th-card p-3 mb-3">
+            <div class="text-muted small mb-2">3. Dirección del servicio</div>
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label" for="idDistrito">Distrito</label>
+                    <select class="form-select js-select2" id="idDistrito">
+                        @foreach (var d in Model.Distritos) { <option value="@d.IdDistrito" selected="@(d.IdDistrito == Model.IdDistrito)">@d.Nombre</option> }
+                    </select>
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label" for="direccion">Dirección</label>
+                    <input class="form-control" id="direccion" maxlength="200" value="@Model.Cliente.Direccion" />
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="referencia">Referencia</label>
+                    <input class="form-control" id="referencia" maxlength="150" value="@Model.Cliente.Referencia" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="button" class="btn btn-outline-primary w-100" id="btnUbicacion"><i class="bi bi-geo-alt"></i> Usar mi ubicación</button>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="observaciones">Observaciones para el técnico (opcional)</label>
+                    <textarea class="form-control" id="observaciones" rows="2" maxlength="300"></textarea>
+                </div>
+                <input type="hidden" id="latitud" value="@Model.Cliente.Latitud" />
+                <input type="hidden" id="longitud" value="@Model.Cliente.Longitud" />
+            </div>
+        </div>
+
+        <div class="th-card p-3">
+            <div class="text-muted small mb-2">4. Pago del anticipo</div>
+            <div id="pagoCampos"></div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="th-card p-4 th-sticky">
+            <h2 class="h6 text-uppercase text-muted">Resumen</h2>
+            <ul class="list-unstyled small">
+                @foreach (var s in cot.Servicios.Where(s => s.Activo)) { <li class="d-flex justify-content-between"><span>@s.Cantidad × @s.Nombre</span><span>@s.Subtotal.Moneda()</span></li> }
+                @foreach (var m in cot.Materiales.Where(m => m.Activo)) { <li class="d-flex justify-content-between"><span>@m.Cantidad × @m.Nombre</span><span>@m.Subtotal.Moneda()</span></li> }
+            </ul>
+            <hr />
+            <div id="totalesCheckout"><partial name="~/Views/Carrito/_Totales.cshtml" model="cot" /></div>
+            <button type="button" class="btn btn-primary btn-lg w-100 mt-3" id="btnConfirmar">Pagar <span id="montoAnticipo">@cot.Anticipo.Moneda()</span> y reservar</button>
+            <p class="small text-muted mt-3 mb-0">El técnico tiene unas horas para aceptar tu solicitud; si la rechaza o no responde, se te reembolsa el anticipo. Cancelaciones con 24 horas o más de anticipación se reembolsan completamente.</p>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/reserva-acciones.js" asp-append-version="true"></script>
+    <script src="~/js/checkout.js" asp-append-version="true"></script>
+}

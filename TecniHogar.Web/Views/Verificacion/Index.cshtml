@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Verificación de técnicos";
+}
+<div id="verificacion" data-abrir="@ViewBag.IdAbrir">
+    <h1 class="h3 th-titulo mb-1"><i class="bi bi-patch-check"></i> Verificación de técnicos</h1>
+    <p class="th-subtitulo mb-3">Revisa los documentos enviados y decide si el técnico puede atender solicitudes.</p>
+    <form class="th-card p-3 mb-3" id="filtrosVerificacion" autocomplete="off">
+        <div class="row g-2">
+            <div class="col-md-6"><input type="search" class="form-control" id="fBuscar" placeholder="Buscar por nombre, correo o documento" /></div>
+            <div class="col-md-3">
+                <select class="form-select" id="fVerificacion">
+                    <option value="EN_REVISION">En revisión</option><option value="PENDIENTE">Pendiente de documentos</option><option value="OBSERVADO">Observado</option>
+                    <option value="VERIFICADO">Verificado</option><option value="RECHAZADO">Rechazado</option>
+                </select>
+            </div>
+        </div>
+    </form>
+    <div class="th-card">
+        <div class="table-responsive">
+            <table class="table th-tabla table-hover align-middle mb-0">
+                <thead><tr><th>Técnico</th><th>Documento</th><th>Experiencia</th><th>Verificación</th><th></th></tr></thead>
+                <tbody id="tablaVerificacion"></tbody>
+            </table>
+        </div>
+    </div>
+    <partial name="_Paginacion" model="@("pag")" />
+</div>
+
+<div class="modal fade" id="modalRevision" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content" id="contenidoRevision"></div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/verificacion.js" asp-append-version="true"></script>
+}

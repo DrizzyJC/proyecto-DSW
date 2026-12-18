@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+App_Data/documentos/*
+!App_Data/documentos/.gitkeep
+wwwroot/uploads/fotos/*
+!wwwroot/uploads/fotos/.gitkeep

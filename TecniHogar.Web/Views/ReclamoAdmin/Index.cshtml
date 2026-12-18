@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Reclamos y quejas";
+}
+<div id="reclamos" data-abrir="@ViewBag.IdResaltado">
+    <h1 class="h3 th-titulo mb-1"><i class="bi bi-chat-left-text"></i> Reclamos y quejas</h1>
+    <p class="th-subtitulo mb-3">Atiende los registros de los clientes y notifica el resultado.</p>
+    <form class="th-card p-3 mb-3" id="filtrosReclamos" autocomplete="off">
+        <div class="row g-2">
+            <div class="col-md-5"><input type="search" class="form-control" id="fBuscar" placeholder="Buscar por reserva, cliente o detalle" /></div>
+            <div class="col-md-3"><select class="form-select" id="fEstado"><option value="">Todos los estados</option><option value="ABIERTO">Abiertos</option><option value="EN_REVISION">En revisión</option><option value="RESUELTO">Resueltos</option><option value="RECHAZADO">Rechazados</option></select></div>
+            <div class="col-md-4"><select class="form-select" id="fTipo"><option value="">Reclamos y quejas</option><option value="RECLAMO">Reclamos</option><option value="QUEJA">Quejas</option></select></div>
+        </div>
+    </form>
+    <div class="th-card">
+        <div class="table-responsive">
+            <table class="table th-tabla table-hover align-middle mb-0">
+                <thead><tr><th>N.°</th><th>Fecha</th><th>Tipo</th><th>Reserva</th><th>Cliente</th><th>Técnico</th><th>Estado</th><th></th></tr></thead>
+                <tbody id="tablaReclamos"></tbody>
+            </table>
+        </div>
+    </div>
+    <partial name="_Paginacion" model="@("pag")" />
+</div>
+<div class="modal fade" id="modalReclamo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content" id="contenidoReclamo"></div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/reclamo-admin.js" asp-append-version="true"></script>
+}

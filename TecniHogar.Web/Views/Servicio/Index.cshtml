@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Servicios";
+    var especialidades = (IEnumerable<EspecialidadFila>)ViewBag.Especialidades;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 th-titulo mb-0"><i class="bi bi-wrench-adjustable"></i> Servicios</h1>
+    <button type="button" class="btn btn-primary" id="btnNuevo"><i class="bi bi-plus-circle"></i> Nuevo servicio</button>
+</div>
+<form class="th-card p-3 mb-3" id="filtrosMant" autocomplete="off">
+    <div class="row g-2">
+        <div class="col-md-5"><input type="search" class="form-control" id="fBuscar" placeholder="Buscar por nombre o descripción" /></div>
+        <div class="col-md-4">
+            <select class="form-select js-select2" id="fEspecialidad" data-placeholder="Todas las especialidades"><option value=""></option>@foreach (var e in especialidades) { <option value="@e.IdEspecialidad">@e.Nombre</option> }</select>
+        </div>
+        <div class="col-md-3"><select class="form-select" id="fEstado"><option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select></div>
+    </div>
+</form>
+<div class="th-card">
+    <div class="table-responsive">
+        <table class="table th-tabla table-hover align-middle mb-0">
+            <thead><tr><th>Servicio</th><th>Especialidad</th><th class="text-end">Precio base</th><th>Duración</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tablaMant"></tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Paginacion" model="@("pag")" />
+<partial name="_ModalMantenimiento" />
+@section Scripts {
+    <script src="~/js/mantenimiento.js" asp-append-version="true"></script>
+    <script src="~/js/servicio-admin.js" asp-append-version="true"></script>
+}

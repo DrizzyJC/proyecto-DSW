@@ -1,0 +1,36 @@
+@model RegistroBaseVM
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Nombres" class="form-label">Nombres</label>
+        <input asp-for="Nombres" class="form-control" autocomplete="given-name" />
+        <span asp-validation-for="Nombres" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Apellidos" class="form-label">Apellidos</label>
+        <input asp-for="Apellidos" class="form-control" autocomplete="family-name" />
+        <span asp-validation-for="Apellidos" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="TipoDocumento" class="form-label"></label>
+        <select asp-for="TipoDocumento" class="form-select">
+            <option value="DNI">DNI</option>
+            <option value="CE">Carné de extranjería</option>
+            <option value="PAS">Pasaporte</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="NumeroDocumento" class="form-label"></label>
+        <input asp-for="NumeroDocumento" class="form-control" autocomplete="off" />
+        <span asp-validation-for="NumeroDocumento" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Telefono" class="form-label"></label>
+        <input asp-for="Telefono" class="form-control" inputmode="numeric" maxlength="9" autocomplete="tel-national" />
+        <span asp-validation-for="Telefono" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Correo" class="form-label"></label>
+        <input asp-for="Correo" class="form-control" type="email" autocomplete="email" />
+        <span asp-validation-for="Correo" class="text-danger small"></span>
+    </div>
+</div>

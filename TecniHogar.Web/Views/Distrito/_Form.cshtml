@@ -1,0 +1,63 @@
+@using System.Globalization
+@model DistritoFila
+@{
+    var provincias = (IEnumerable<ProvinciaFila>)ViewBag.Provincias;
+    var esNuevo = (bool)ViewBag.EsNuevo;
+}
+<form novalidate>
+    <div class="modal-header">
+        <h5 class="modal-title">@(esNuevo ? "Nuevo distrito" : "Editar distrito")</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+    </div>
+    <div class="modal-body">
+        <input type="hidden" name="esNuevo" value="@(esNuevo ? "true" : "false")" />
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="IdDistrito">Código de ubigeo</label>
+                @if (esNuevo) { <input class="form-control" id="IdDistrito" name="IdDistrito" value="@Model.IdDistrito" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required /> }
+                else { <input class="form-control" id="IdDistrito" name="IdDistrito" value="@Model.IdDistrito" readonly /> }
+            </div>
+            <div class="col-md-8">
+                <label class="form-label" for="IdProvincia">Provincia</label>
+                @if (esNuevo)
+                {
+                    <select class="form-select" id="IdProvincia" name="IdProvincia" required>
+                        @foreach (var p in provincias) { <option value="@p.IdProvincia" selected="@(p.IdProvincia == Model.IdProvincia)">@p.Nombre</option> }
+                    </select>
+                }
+                else
+                {
+                    <input type="hidden" name="IdProvincia" value="@Model.IdProvincia" />
+                    <input class="form-control" value="@Model.IdProvincia" readonly />
+                }
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="Nombre">Nombre del distrito</label>
+                <input class="form-control" id="Nombre" name="Nombre" value="@Model.Nombre" maxlength="60" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="Latitud">Latitud</label>
+                <input class="form-control" type="number" id="Latitud" name="Latitud" step="0.000001" min="-90" max="90" value="@Model.Latitud.ToString("0.000000", CultureInfo.InvariantCulture)" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="Longitud">Longitud</label>
+                <input class="form-control" type="number" id="Longitud" name="Longitud" step="0.000001" min="-180" max="180" value="@Model.Longitud.ToString("0.000000", CultureInfo.InvariantCulture)" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="CargoDesplazamiento">Cargo de desplazamiento (S/)</label>
+                <input class="form-control" type="number" id="CargoDesplazamiento" name="CargoDesplazamiento" step="0.01" min="0" value="@Model.CargoDesplazamiento.ToString("0.00", CultureInfo.InvariantCulture)" required />
+            </div>
+            @if (esNuevo)
+            {
+                <div class="col-12">
+                    <input type="hidden" name="EsCobertura" value="false" />
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="EsCobertura" name="EsCobertura" value="true" checked="@Model.EsCobertura" /><label class="form-check-label" for="EsCobertura">Habilitar cobertura de servicio en este distrito</label></div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+</form>

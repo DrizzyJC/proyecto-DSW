@@ -1,0 +1,65 @@
+@model RegistroClienteVM
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Crear cuenta de cliente";
+    var departamentos = (IEnumerable<DepartamentoFila>)ViewBag.Departamentos;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="th-card p-4 p-md-5">
+            <h1 class="h4 th-titulo mb-1"><i class="bi bi-person-plus"></i> Crear cuenta de cliente</h1>
+            <p class="th-subtitulo mb-4">Completa tus datos para reservar servicios técnicos a domicilio.</p>
+            <form asp-controller="Cuenta" asp-action="RegistrarCliente" method="post" id="formRegistro" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <h2 class="h6 text-uppercase text-muted mb-3">Datos personales</h2>
+                <partial name="_DatosPersonales" model="@((RegistroBaseVM)Model)" />
+
+                <h2 class="h6 text-uppercase text-muted mt-4 mb-3">Dirección habitual</h2>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="IdDepartamento" class="form-label">Departamento</label>
+                        <select asp-for="IdDepartamento" class="form-select" data-seleccion="@Model.IdDepartamento">
+                            <option value="">Selecciona</option>
+                            @foreach (var d in departamentos) { <option value="@d.IdDepartamento">@d.Nombre</option> }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="IdProvincia" class="form-label">Provincia</label>
+                        <select asp-for="IdProvincia" class="form-select" data-seleccion="@Model.IdProvincia"><option value="">Selecciona</option></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="IdDistrito" class="form-label"></label>
+                        <select asp-for="IdDistrito" class="form-select" data-seleccion="@Model.IdDistrito"><option value="">Selecciona</option></select>
+                        <span asp-validation-for="IdDistrito" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Direccion" class="form-label"></label>
+                        <input asp-for="Direccion" class="form-control" autocomplete="street-address" />
+                        <span asp-validation-for="Direccion" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="Referencia" class="form-label">Referencia (opcional)</label>
+                        <input asp-for="Referencia" class="form-control" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="button" class="btn btn-outline-primary w-100" id="btnUbicacion"><i class="bi bi-geo-alt"></i> Usar mi ubicación</button>
+                    </div>
+                    <div class="col-12"><small class="text-muted" id="ubicacionTexto"></small></div>
+                    <input type="hidden" asp-for="Latitud" />
+                    <input type="hidden" asp-for="Longitud" />
+                </div>
+
+                <h2 class="h6 text-uppercase text-muted mt-4 mb-3">Seguridad</h2>
+                <partial name="_Seguridad" model="@((RegistroBaseVM)Model)" />
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg" id="btnRegistrar">Crear mi cuenta</button>
+                    <a class="btn btn-link" asp-action="Login">Ya tengo cuenta</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/cuenta.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Especialidades";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 th-titulo mb-0"><i class="bi bi-diagram-3"></i> Especialidades</h1>
+    <button type="button" class="btn btn-primary" id="btnNuevo"><i class="bi bi-plus-circle"></i> Nueva especialidad</button>
+</div>
+<form class="th-card p-3 mb-3" id="filtrosMant" autocomplete="off">
+    <div class="row g-2">
+        <div class="col-md-6"><input type="search" class="form-control" id="fBuscar" placeholder="Buscar por nombre o descripción" /></div>
+        <div class="col-md-3">
+            <select class="form-select" id="fEstado"><option value="">Todas</option><option value="true">Activas</option><option value="false">Inactivas</option></select>
+        </div>
+    </div>
+</form>
+<div class="th-card">
+    <div class="table-responsive">
+        <table class="table th-tabla table-hover align-middle mb-0">
+            <thead><tr><th>Especialidad</th><th>Servicios activos</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tablaMant"></tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Paginacion" model="@("pag")" />
+<partial name="_ModalMantenimiento" />
+@section Scripts {
+    <script src="~/js/mantenimiento.js" asp-append-version="true"></script>
+    <script src="~/js/especialidad.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,37 @@
+@model LoginVM
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Iniciar sesión";
+}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="th-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <span class="th-icono-circulo mb-2"><i class="bi bi-person-lock"></i></span>
+                <h1 class="h4 th-titulo mb-1">Iniciar sesión</h1>
+                <p class="th-subtitulo mb-0">Accede a tu cuenta de TecniHogar</p>
+            </div>
+            <form asp-controller="Cuenta" asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <div class="mb-3">
+                    <label asp-for="Correo" class="form-label"></label>
+                    <input asp-for="Correo" class="form-control" autocomplete="username" autofocus />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Clave" class="form-label"></label>
+                    <input asp-for="Clave" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Clave" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg">Ingresar</button>
+            </form>
+            <hr />
+            <p class="text-center mb-1">¿Aún no tienes cuenta?</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a asp-action="RegistroCliente">Soy cliente</a>
+                <a asp-action="RegistroTecnico">Soy técnico</a>
+            </div>
+        </div>
+    </div>
+</div>

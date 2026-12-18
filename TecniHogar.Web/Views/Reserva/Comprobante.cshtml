@@ -1,0 +1,55 @@
+@model ReservaDetalle
+@{
+    ViewData["Title"] = $"Comprobante {Model.NumeroReserva}";
+}
+<div class="d-flex justify-content-between align-items-center mb-3 no-imprimir">
+    <h1 class="h4 th-titulo mb-0"><i class="bi bi-receipt"></i> Comprobante de reserva</h1>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-primary js-imprimir"><i class="bi bi-printer"></i> Imprimir</button>
+        <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.IdReserva">Ver detalle</a>
+    </div>
+</div>
+<div class="th-card p-4">
+    <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+        <div><div class="h4 mb-0 th-titulo"><i class="bi bi-house-gear-fill text-primary"></i> TecniHogar</div><div class="small text-muted">Servicios técnicos a domicilio</div></div>
+        <div class="text-end"><div class="fw-bold">@Model.NumeroReserva</div><div class="small text-muted">Emitido: @DateTime.Now.FechaHora()</div>@await Html.PartialAsync("_EstadoBadge", Model.Estado)</div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><div class="small text-muted">Cliente</div><div class="fw-semibold">@Model.Cliente</div><div class="small">@Model.CorreoCliente · @Model.TelefonoCliente</div></div>
+        <div class="col-md-6"><div class="small text-muted">Técnico</div><div class="fw-semibold">@Model.Tecnico</div><div class="small">@Model.TelefonoTecnico</div></div>
+        <div class="col-md-6"><div class="small text-muted">Fecha y horario</div><div class="fw-semibold">@Model.Fecha.Fecha() · @Model.HoraInicio.Hora() – @Model.HoraFin.Hora()</div></div>
+        <div class="col-md-6"><div class="small text-muted">Dirección del servicio</div><div class="fw-semibold">@Model.DireccionServicio, @Model.Distrito</div></div>
+    </div>
+    <table class="table th-tabla">
+        <thead><tr><th>Descripción</th><th class="text-center">Cant.</th><th class="text-end">P. unitario</th><th class="text-end">Importe</th></tr></thead>
+        <tbody>
+            @foreach (var s in Model.Servicios) { <tr><td>@s.Nombre</td><td class="text-center">@s.Cantidad</td><td class="text-end">@s.PrecioUnitario.Moneda()</td><td class="text-end">@s.Subtotal.Moneda()</td></tr> }
+            @foreach (var m in Model.Materiales) { <tr><td>@m.Nombre (@m.Codigo)</td><td class="text-center">@m.Cantidad @m.UnidadMedida</td><td class="text-end">@m.PrecioUnitario.Moneda()</td><td class="text-end">@m.Subtotal.Moneda()</td></tr> }
+        </tbody>
+    </table>
+    <div class="row justify-content-end">
+        <div class="col-md-5">
+            <dl class="row mb-0">
+                <dt class="col-7 fw-normal">Subtotal</dt><dd class="col-5 text-end">@Model.Subtotal.Moneda()</dd>
+                <dt class="col-7 fw-normal">Desplazamiento</dt><dd class="col-5 text-end">@Model.CargoDesplazamiento.Moneda()</dd>
+                <dt class="col-7 fw-normal">IGV</dt><dd class="col-5 text-end">@Model.Igv.Moneda()</dd>
+                <dt class="col-7">Total estimado</dt><dd class="col-5 text-end fw-bold">@Model.TotalEstimado.Moneda()</dd>
+                <dt class="col-7 fw-normal text-primary">Anticipo pagado</dt><dd class="col-5 text-end text-primary">@Model.MontoAnticipo.Moneda()</dd>
+                @if (Model.CostoFinal.HasValue) { <dt class="col-7">Costo final</dt><dd class="col-5 text-end fw-bold">@Model.CostoFinal.Moneda()</dd> }
+            </dl>
+        </div>
+    </div>
+    @if (Model.Pagos.Count > 0)
+    {
+        <h2 class="h6 text-uppercase text-muted mt-3">Pagos</h2>
+        <table class="table table-sm">
+            <tbody>
+                @foreach (var p in Model.Pagos) { <tr><td>@p.TipoPago</td><td>@p.Metodo @if (!string.IsNullOrEmpty(p.UltimosDigitos)) { <text>••••@p.UltimosDigitos</text> }</td><td>@p.NumeroOperacion</td><td>@p.FechaPago.FechaHora()</td><td class="text-end">@p.Monto.Moneda()</td></tr> }
+            </tbody>
+        </table>
+    }
+    <p class="small text-muted mt-3 mb-0">Este comprobante resume tu reserva y no tiene valor tributario. Las cancelaciones con 24 horas o más de anticipación se reembolsan completamente.</p>
+</div>
+@section Scripts {
+    <script src="~/js/comprobante.js" asp-append-version="true"></script>
+}

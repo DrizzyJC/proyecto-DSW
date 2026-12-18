@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Servicios en curso";
+}
+<h1 class="h3 th-titulo mb-1"><i class="bi bi-tools"></i> Servicios en curso</h1>
+<p class="th-subtitulo mb-3">Inicia el servicio desde 30 minutos antes de la hora programada, registra el costo final al terminar y cobra el saldo.</p>
+<div class="row g-3" id="listaServicios"></div>
+<partial name="_Paginacion" model="@("pag")" />
+@section Scripts {
+    <script src="~/js/reserva-acciones.js" asp-append-version="true"></script>
+    <script src="~/js/servicio-encurso.js" asp-append-version="true"></script>
+}

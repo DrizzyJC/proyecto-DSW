@@ -1,0 +1,143 @@
+:root {
+    --th-primario: #0b5ed7;
+    --th-primario-oscuro: #08409a;
+    --th-acento: #ff8a1f;
+    --th-fondo: #f4f7fb;
+    --th-borde: #e3e9f2;
+}
+
+body.th-body {
+    background: var(--th-fondo);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main.th-main { flex: 1 0 auto; }
+
+.th-navbar {
+    background: linear-gradient(90deg, var(--th-primario-oscuro), var(--th-primario));
+    box-shadow: 0 2px 10px rgba(8, 64, 154, .25);
+}
+
+.th-navbar .nav-link { color: rgba(255, 255, 255, .85); font-weight: 500; border-radius: .5rem; padding: .45rem .75rem; }
+.th-navbar .nav-link:hover, .th-navbar .nav-link.active, .th-navbar .show > .nav-link { color: #fff; background: rgba(255, 255, 255, .14); }
+.th-navbar .navbar-brand { color: #fff; font-weight: 700; letter-spacing: .3px; }
+.th-navbar .navbar-brand .bi { color: var(--th-acento); }
+.th-navbar .btn-icono { color: #fff; position: relative; background: transparent; border: 0; }
+.th-navbar .btn-icono:hover { background: rgba(255, 255, 255, .14); }
+.th-contador { position: absolute; top: 0; right: 0; transform: translate(35%, -10%); font-size: .65rem; }
+
+.th-card { border: 1px solid var(--th-borde); border-radius: 1rem; box-shadow: 0 1px 3px rgba(16, 40, 80, .05); background: #fff; }
+.th-card-hover { transition: transform .15s ease, box-shadow .15s ease; }
+.th-card-hover:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(16, 40, 80, .12); }
+
+.th-titulo { font-weight: 700; color: #12274d; }
+.th-subtitulo { color: #5d6b82; }
+
+.th-hero {
+    background: linear-gradient(135deg, #08409a 0%, #0b5ed7 55%, #3f8cff 100%);
+    color: #fff;
+    border-radius: 1.5rem;
+    padding: 3.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+.th-hero::after {
+    content: "";
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(255, 138, 31, .25);
+}
+.th-hero > * { position: relative; z-index: 1; }
+
+.th-icono-circulo {
+    width: 3.25rem; height: 3.25rem;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #e7f0ff; color: var(--th-primario); font-size: 1.5rem;
+}
+
+.th-kpi { padding: 1.1rem 1.25rem; }
+.th-kpi .valor { font-size: 1.9rem; font-weight: 700; color: #12274d; line-height: 1.1; }
+.th-kpi .etiqueta { color: #5d6b82; font-size: .85rem; }
+
+.th-estado { font-size: .75rem; letter-spacing: .3px; }
+.th-estado-PENDIENTE { background: #fff3cd; color: #7a5a00; }
+.th-estado-CONFIRMADA { background: #cfe2ff; color: #084298; }
+.th-estado-EN_PROCESO { background: #cff4fc; color: #055160; }
+.th-estado-FINALIZADA { background: #e2d9f3; color: #432874; }
+.th-estado-COMPLETADA { background: #d1e7dd; color: #0a3622; }
+.th-estado-RECHAZADA, .th-estado-RECHAZADO { background: #f8d7da; color: #58151c; }
+.th-estado-CANCELADA, .th-estado-INACTIVO { background: #e2e3e5; color: #2b2f32; }
+.th-estado-VENCIDA { background: #e9ecef; color: #495057; }
+.th-estado-ACTIVO, .th-estado-VERIFICADO, .th-estado-APROBADO, .th-estado-RESUELTO { background: #d1e7dd; color: #0a3622; }
+.th-estado-SUSPENDIDO, .th-estado-OBSERVADO { background: #f8d7da; color: #58151c; }
+.th-estado-EN_REVISION, .th-estado-ABIERTO { background: #fff3cd; color: #7a5a00; }
+
+.th-estrellas { color: #f5b301; white-space: nowrap; }
+.th-estrellas .bi-star { color: #c9ced6; }
+
+.th-foto { width: 72px; height: 72px; object-fit: cover; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.th-foto-lg { width: 120px; height: 120px; }
+.th-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #dbe7ff; color: var(--th-primario); font-weight: 700; font-size: 1.6rem;
+    border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+.th-avatar-lg { width: 120px; height: 120px; font-size: 2.6rem; }
+
+.th-horario { min-width: 5.2rem; }
+.th-horario.active { background: var(--th-primario); color: #fff; border-color: var(--th-primario); }
+
+.th-cargando { display: flex; align-items: center; justify-content: center; padding: 2.5rem 0; color: #6b778c; gap: .75rem; }
+.th-vacio { text-align: center; padding: 2.5rem 1rem; color: #6b778c; }
+.th-vacio .bi { font-size: 2.5rem; display: block; margin-bottom: .5rem; color: #b3bdcc; }
+
+.th-linea { position: relative; padding-left: 1.6rem; }
+.th-linea::before { content: ""; position: absolute; left: .45rem; top: .3rem; bottom: .3rem; width: 2px; background: #cfd8e8; }
+.th-linea li { position: relative; margin-bottom: .9rem; list-style: none; }
+.th-linea li::before {
+    content: ""; position: absolute; left: -1.5rem; top: .35rem;
+    width: .8rem; height: .8rem; border-radius: 50%; background: var(--th-primario); border: 2px solid #fff; box-shadow: 0 0 0 2px #cfd8e8;
+}
+
+.th-mapa { height: 380px; border-radius: .75rem; border: 1px solid var(--th-borde); }
+.th-mapa-sm { height: 260px; border-radius: .75rem; border: 1px solid var(--th-borde); }
+.th-grafico { position: relative; height: 280px; }
+.th-calendario { min-height: 660px; }
+
+.th-tabla thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .4px; color: #5d6b82; background: #f8fafd; white-space: nowrap; }
+.th-tabla td { vertical-align: middle; }
+
+.th-resaltado { animation: th-resaltar 2.4s ease; }
+@keyframes th-resaltar { 0% { background: #fff3cd; } 100% { background: transparent; } }
+
+.th-carrito-item { border-bottom: 1px solid var(--th-borde); padding: .75rem 0; }
+.th-carrito-item:last-child { border-bottom: 0; }
+.th-cantidad { width: 5.5rem; }
+.th-importe { min-width: 5.5rem; }
+.th-sticky { position: sticky; top: 1rem; }
+
+.th-ancho-icono { width: 1.6rem; display: inline-block; text-align: center; }
+
+.th-pie { color: #6b778c; font-size: .85rem; }
+
+.select2-container--bootstrap-5 .select2-selection { min-height: calc(1.5em + .75rem + 2px); }
+.select2-container { z-index: 2000; }
+.swal2-container { z-index: 3000; }
+.flatpickr-calendar { z-index: 3500 !important; }
+
+.th-visible-impresion { display: none; }
+
+@media print {
+    body.th-body { background: #fff; }
+    .no-imprimir, .th-navbar, footer { display: none !important; }
+    .th-visible-impresion { display: block; }
+    .th-card { border: 0; box-shadow: none; }
+}
+
+.th-badge-proceso { background: #fd7e14; color: #fff; }

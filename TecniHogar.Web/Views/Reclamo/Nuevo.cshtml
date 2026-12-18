@@ -1,0 +1,44 @@
+@model ReservaDetalle
+@{
+    ViewData["Title"] = "Reportar un problema";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="th-card p-4" id="formReclamo" data-id="@Model.IdReserva">
+            <h1 class="h4 th-titulo mb-1"><i class="bi bi-flag"></i> Reportar un problema</h1>
+            <p class="th-subtitulo">Reserva <strong>@Model.NumeroReserva</strong> · @Model.Fecha.Fecha() · Técnico: @Model.Tecnico</p>
+            <div class="alert alert-light border small">Este módulo registra reclamos y quejas básicos sobre el servicio. Nuestro equipo los revisará y te responderá desde tu cuenta.</div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Tipo de registro</label>
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="tipo" id="tipoReclamo" value="RECLAMO" checked />
+                    <label class="btn btn-outline-primary" for="tipoReclamo">Reclamo <small class="d-block fw-normal">Disconformidad con el servicio</small></label>
+                    <input type="radio" class="btn-check" name="tipo" id="tipoQueja" value="QUEJA" />
+                    <label class="btn btn-outline-primary" for="tipoQueja">Queja <small class="d-block fw-normal">Malestar por la atención</small></label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="detalle">¿Qué ocurrió?</label>
+                <textarea class="form-control" id="detalle" rows="5" maxlength="1000" required></textarea>
+                <div class="form-text"><span id="contadorDetalle">0</span> / 1000</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="pedido">¿Qué solicitas?</label>
+                <textarea class="form-control" id="pedido" rows="3" maxlength="500" required></textarea>
+                <div class="form-text"><span id="contadorPedido">0</span> / 500</div>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="aceptaDatos" />
+                <label class="form-check-label" for="aceptaDatos">Autorizo el tratamiento de mis datos personales para atender este registro.</label>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary" id="btnEnviar" disabled><i class="bi bi-send"></i> Enviar</button>
+                <a class="btn btn-outline-secondary" asp-controller="Reserva" asp-action="Detalle" asp-route-id="@Model.IdReserva">Cancelar</a>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/reclamo.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,10 @@
+@model Cotizacion
+<dl class="row mb-0">
+    <dt class="col-7 fw-normal">Subtotal</dt><dd class="col-5 text-end">@Model.Subtotal.Moneda()</dd>
+    <dt class="col-7 fw-normal">Cargo por desplazamiento</dt><dd class="col-5 text-end">@Model.CargoDesplazamiento.Moneda()</dd>
+    <dt class="col-7 fw-normal">IGV (@Model.IgvPorcentaje.ToString("0.##")%)</dt><dd class="col-5 text-end">@Model.Igv.Moneda()</dd>
+    <dt class="col-7 fs-5">Total</dt><dd class="col-5 text-end fs-5 fw-bold">@Model.Total.Moneda()</dd>
+    <dt class="col-7 text-primary fw-normal">Anticipo (@Model.AnticipoPorcentaje.ToString("0.##")%)</dt><dd class="col-5 text-end text-primary fw-semibold">@Model.Anticipo.Moneda()</dd>
+    <dt class="col-7 fw-normal text-muted">Saldo al finalizar (estimado)</dt><dd class="col-5 text-end text-muted">@((Model.Total - Model.Anticipo).Moneda())</dd>
+    <dt class="col-7 fw-normal text-muted">Duración estimada</dt><dd class="col-5 text-end text-muted">@Formato.Duracion(Model.DuracionMinutos)</dd>
+</dl>

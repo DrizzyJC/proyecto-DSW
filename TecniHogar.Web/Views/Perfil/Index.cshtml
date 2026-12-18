@@ -1,0 +1,116 @@
+@model PerfilVM
+@{
+    ViewData["Title"] = "Mi perfil";
+    var distritos = ((IEnumerable<DistritoFila>)ViewBag.Distritos).ToList();
+    var distritosCobertura = new SelectList((IEnumerable<DistritoFila>)ViewBag.DistritosCobertura, "IdDistrito", "Nombre");
+    var especialidades = new SelectList((IEnumerable<EspecialidadFila>)ViewBag.Especialidades, "IdEspecialidad", "Nombre");
+    var esTecnico = Model.Rol == Roles.Tecnico;
+    var esCliente = Model.Rol == Roles.Cliente;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="th-card p-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                @if (esTecnico && !string.IsNullOrEmpty(Model.FotoRuta))
+                {
+                    <img id="fotoPerfil" class="th-foto th-foto-lg" src="@Model.FotoRuta" alt="Foto de perfil" />
+                }
+                else
+                {
+                    <span class="th-avatar th-avatar-lg">@(Model.Nombres.Length > 0 ? Model.Nombres[0] : '?')</span>
+                }
+                <div>
+                    <h1 class="h4 th-titulo mb-0">@Model.Nombres @Model.Apellidos</h1>
+                    <div class="th-subtitulo">@Model.Correo · @Model.TipoDocumento @Model.NumeroDocumento</div>
+                    @if (esTecnico && !string.IsNullOrEmpty(Model.EstadoVerificacion))
+                    {
+                        <div class="mt-1">Verificación: @await Html.PartialAsync("_EstadoBadge", Model.EstadoVerificacion)</div>
+                    }
+                </div>
+            </div>
+
+            @if (esTecnico && Model.EstadoVerificacion == "VERIFICADO" && (!Model.TieneDisponibilidad || Model.IdsEspecialidad.Count == 0 || Model.IdsDistrito.Count == 0))
+            {
+                <div class="alert alert-warning">Tu perfil aún no es visible para los clientes: necesitas al menos una especialidad, un distrito y una franja de <a asp-controller="Disponibilidad" asp-action="Index">disponibilidad</a>.</div>
+            }
+
+            @if (Model.Rol == Roles.Administrador)
+            {
+                <p class="th-subtitulo mb-0">Tus datos de administrador se gestionan desde el mantenimiento de usuarios.</p>
+            }
+            else
+            {
+                <form id="formPerfil" novalidate enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="Telefono">Celular</label>
+                            <input class="form-control" id="Telefono" name="Telefono" value="@Model.Telefono" inputmode="numeric" maxlength="9" required />
+                        </div>
+
+                        @if (esCliente)
+                        {
+                            <div class="col-md-8">
+                                <label class="form-label" for="IdDistrito">Distrito</label>
+                                <select class="form-select js-select2" id="IdDistrito" name="IdDistrito" required>
+                                    @foreach (var d in distritos) { <option value="@d.IdDistrito" selected="@(d.IdDistrito == Model.IdDistrito)">@d.Nombre</option> }
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="Direccion">Dirección</label>
+                                <input class="form-control" id="Direccion" name="Direccion" value="@Model.Direccion" maxlength="200" required />
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label" for="Referencia">Referencia</label>
+                                <input class="form-control" id="Referencia" name="Referencia" value="@Model.Referencia" maxlength="150" />
+                            </div>
+                        }
+
+                        @if (esTecnico)
+                        {
+                            <div class="col-md-4">
+                                <label class="form-label" for="AniosExperiencia">Años de experiencia</label>
+                                <input class="form-control" type="number" id="AniosExperiencia" name="AniosExperiencia" min="0" max="60" value="@Model.AniosExperiencia" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="foto">Foto de perfil</label>
+                                <input class="form-control" type="file" id="foto" name="foto" accept="image/png,image/jpeg" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="Descripcion">Descripción</label>
+                                <textarea class="form-control" id="Descripcion" name="Descripcion" rows="3" maxlength="500" required>@Model.Descripcion</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="IdsEspecialidad">Especialidades</label>
+                                <select class="form-select js-select2" id="IdsEspecialidad" name="IdsEspecialidad" multiple data-placeholder="Selecciona una o más">
+                                    @foreach (var e in especialidades) { <option value="@e.Value" selected="@Model.IdsEspecialidad.Contains(int.Parse(e.Value))">@e.Text</option> }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="IdsDistrito">Distritos donde atiendes</label>
+                                <select class="form-select js-select2" id="IdsDistrito" name="IdsDistrito" multiple data-placeholder="Selecciona uno o más">
+                                    @foreach (var d in distritosCobertura) { <option value="@d.Value" selected="@Model.IdsDistrito.Contains(d.Value)">@d.Text</option> }
+                                </select>
+                            </div>
+                        }
+
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-outline-primary w-100" id="btnUbicacion"><i class="bi bi-geo-alt"></i> Actualizar mi ubicación</button>
+                        </div>
+                        <div class="col-md-8 d-flex align-items-center">
+                            <small class="text-muted" id="ubicacionTexto">@(Model.Latitud.HasValue ? "Ubicación registrada." : "Sin ubicación registrada (opcional).")</small>
+                        </div>
+                        <input type="hidden" id="Latitud" name="Latitud" value="@Model.Latitud" />
+                        <input type="hidden" id="Longitud" name="Longitud" value="@Model.Longitud" />
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar cambios</button>
+                        <a class="btn btn-outline-secondary" asp-controller="Cuenta" asp-action="CambiarClave"><i class="bi bi-key"></i> Cambiar contraseña</a>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/perfil.js" asp-append-version="true"></script>
+}

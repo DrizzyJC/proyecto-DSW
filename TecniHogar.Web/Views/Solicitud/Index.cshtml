@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Solicitudes";
+}
+<div id="solicitudes" data-resaltado="@ViewBag.IdResaltado">
+    <h1 class="h3 th-titulo mb-1"><i class="bi bi-inbox"></i> Solicitudes pendientes</h1>
+    <p class="th-subtitulo mb-3">Responde antes de que venza el plazo: si no respondes, la solicitud vence y se reembolsa el anticipo al cliente.</p>
+    <div class="row g-3" id="listaSolicitudes"></div>
+    <partial name="_Paginacion" model="@("pag")" />
+</div>
+@section Scripts {
+    <script src="~/js/solicitud.js" asp-append-version="true"></script>
+}

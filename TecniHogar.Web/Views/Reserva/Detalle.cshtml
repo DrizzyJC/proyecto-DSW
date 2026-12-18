@@ -1,0 +1,123 @@
+@model ReservaDetalle
+@{
+    ViewData["Title"] = $"Reserva {Model.NumeroReserva}";
+    var esCliente = User.IsInRole(Roles.Cliente);
+    var esTecnico = User.IsInRole(Roles.Tecnico);
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var saldo = Model.Saldo ?? 0m;
+    var mostrarContacto = Model.IdEstado is 2 or 3 or 4 or 5;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3" id="detalleReserva" data-id="@Model.IdReserva" data-saldo="@saldo.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" data-admin="@(esAdmin ? "1" : "0")">
+    <div>
+        <h1 class="h3 th-titulo mb-1">Reserva @Model.NumeroReserva @await Html.PartialAsync("_EstadoBadge", Model.Estado)</h1>
+        <div class="th-subtitulo">Registrada el @Model.FechaRegistro.FechaHora()</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 no-imprimir">
+        @if (esCliente)
+        {
+            @if (Model.IdEstado is 1 or 2) { <button type="button" class="btn btn-outline-danger js-accion" data-accion="cancelar"><i class="bi bi-x-circle"></i> Cancelar</button> }
+            @if (Model.IdEstado == 4) { <button type="button" class="btn btn-success js-accion" data-accion="pagar"><i class="bi bi-credit-card"></i> Pagar saldo (@saldo.Moneda())</button> }
+            @if (Model.IdEstado == 5 && !Model.Calificada) { <button type="button" class="btn btn-warning js-accion" data-accion="calificar"><i class="bi bi-star"></i> Calificar</button> }
+            @if (Model.IdEstado >= 2) { <a class="btn btn-outline-secondary" asp-controller="Reclamo" asp-action="Nuevo" asp-route-idReserva="@Model.IdReserva"><i class="bi bi-flag"></i> Reportar un problema</a> }
+            @if (Model.IdEstado >= 5) { <button type="button" class="btn btn-outline-primary js-accion" data-accion="repetir"><i class="bi bi-arrow-repeat"></i> Contratar de nuevo</button> }
+        }
+        @if (esAdmin && Model.IdEstado is 1 or 2) { <button type="button" class="btn btn-outline-danger js-accion" data-accion="cancelar"><i class="bi bi-x-circle"></i> Cancelar reserva</button> }
+        @if (esTecnico)
+        {
+            @if (Model.IdEstado == 1) { <a class="btn btn-primary" asp-controller="Solicitud" asp-action="Index" asp-route-id="@Model.IdReserva">Responder solicitud</a> }
+            @if (Model.IdEstado is 2 or 3 or 4) { <a class="btn btn-primary" asp-controller="Servicio" asp-action="EnCurso">Gestionar servicio</a> }
+        }
+        @if (Model.IdEstado >= 2 && Model.IdEstado <= 5) { <a class="btn btn-outline-secondary" asp-action="Comprobante" asp-route-id="@Model.IdReserva" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Comprobante</a> }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="th-card p-4 mb-3">
+            <h2 class="h6 text-uppercase text-muted">Servicio programado</h2>
+            <div class="row g-3">
+                <div class="col-md-4"><div class="small text-muted">Fecha</div><div class="fw-semibold">@Model.Fecha.Fecha()</div></div>
+                <div class="col-md-4"><div class="small text-muted">Horario</div><div class="fw-semibold">@Model.HoraInicio.Hora() – @Model.HoraFin.Hora()</div></div>
+                <div class="col-md-4"><div class="small text-muted">Duración</div><div class="fw-semibold">@Formato.Duracion(Model.DuracionMinutos)</div></div>
+                <div class="col-md-8"><div class="small text-muted">Dirección</div><div class="fw-semibold">@Model.DireccionServicio, @Model.Distrito</div>@if (!string.IsNullOrEmpty(Model.Referencia)) { <div class="small text-muted">Ref.: @Model.Referencia</div> }</div>
+                <div class="col-md-4"><div class="small text-muted">@(esTecnico ? "Cliente" : "Técnico")</div><div class="fw-semibold">@(esTecnico ? Model.Cliente : Model.Tecnico)</div>
+                    @if (mostrarContacto) { <div class="small"><i class="bi bi-telephone"></i> @(esTecnico ? Model.TelefonoCliente : Model.TelefonoTecnico)</div> }</div>
+                @if (!string.IsNullOrEmpty(Model.Observaciones)) { <div class="col-12"><div class="small text-muted">Observaciones</div><div>@Model.Observaciones</div></div> }
+                @if (!string.IsNullOrEmpty(Model.MotivoCierre)) { <div class="col-12"><div class="alert alert-secondary py-2 mb-0"><strong>Motivo:</strong> @Model.MotivoCierre</div></div> }
+            </div>
+        </div>
+
+        <div class="th-card p-4 mb-3">
+            <h2 class="h6 text-uppercase text-muted">Detalle</h2>
+            <div class="table-responsive">
+                <table class="table th-tabla mb-0">
+                    <thead><tr><th>Descripción</th><th class="text-center">Cant.</th><th class="text-end">P. unitario</th><th class="text-end">Importe</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.Servicios) { <tr><td>@s.Nombre <small class="text-muted">· @s.Especialidad</small></td><td class="text-center">@s.Cantidad</td><td class="text-end">@s.PrecioUnitario.Moneda()</td><td class="text-end">@s.Subtotal.Moneda()</td></tr> }
+                        @foreach (var m in Model.Materiales) { <tr><td>@m.Nombre <small class="text-muted">· @m.Codigo</small></td><td class="text-center">@m.Cantidad @m.UnidadMedida</td><td class="text-end">@m.PrecioUnitario.Moneda()</td><td class="text-end">@m.Subtotal.Moneda()</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.Calificada)
+        {
+            <div class="th-card p-4 mb-3">
+                <h2 class="h6 text-uppercase text-muted">Calificación</h2>
+                @await Html.PartialAsync("_Estrellas", (decimal)(Model.Puntuacion ?? 0))
+                @if (!string.IsNullOrWhiteSpace(Model.ComentarioCalificacion)) { <p class="mb-0 mt-1">@Model.ComentarioCalificacion</p> }
+            </div>
+        }
+
+        <div class="th-card p-4">
+            <h2 class="h6 text-uppercase text-muted">Historial de estados</h2>
+            <ul class="th-linea ps-3 mb-0">
+                @foreach (var h in Model.Historial)
+                {
+                    <li>
+                        <div class="fw-semibold">@h.EstadoNuevo.Replace('_', ' ') <small class="text-muted fw-normal">· @h.Fecha.FechaHora()</small></div>
+                        <div class="small text-muted">@h.Usuario @if (!string.IsNullOrEmpty(h.Comentario)) { <text>· @h.Comentario</text> }</div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="th-card p-4 mb-3">
+            <h2 class="h6 text-uppercase text-muted">Importes</h2>
+            <dl class="row mb-0">
+                <dt class="col-7 fw-normal">Subtotal</dt><dd class="col-5 text-end">@Model.Subtotal.Moneda()</dd>
+                <dt class="col-7 fw-normal">Desplazamiento</dt><dd class="col-5 text-end">@Model.CargoDesplazamiento.Moneda()</dd>
+                <dt class="col-7 fw-normal">IGV</dt><dd class="col-5 text-end">@Model.Igv.Moneda()</dd>
+                <dt class="col-7">Total estimado</dt><dd class="col-5 text-end fw-bold">@Model.TotalEstimado.Moneda()</dd>
+                <dt class="col-7 fw-normal text-primary">Anticipo</dt><dd class="col-5 text-end text-primary">@Model.MontoAnticipo.Moneda()</dd>
+                @if (Model.CostoFinal.HasValue)
+                {
+                    <dt class="col-7">Costo final</dt><dd class="col-5 text-end fw-bold">@Model.CostoFinal.Moneda()</dd>
+                    @if (Model.IdEstado == 4) { <dt class="col-7 text-danger">Saldo por pagar</dt><dd class="col-5 text-end text-danger fw-bold">@saldo.Moneda()</dd> }
+                    @if (!string.IsNullOrEmpty(Model.DetalleCostoFinal)) { <dd class="col-12 small text-muted mb-0">@Model.DetalleCostoFinal</dd> }
+                }
+            </dl>
+            @if (esCliente && Model.IdEstado is 1 or 2)
+            {
+                <div class="alert alert-info py-2 small mt-3 mb-0">Reembolso estimado si cancelas ahora: <strong>@(((decimal)ViewBag.Reembolso).Moneda())</strong></div>
+            }
+        </div>
+        <div class="th-card p-4">
+            <h2 class="h6 text-uppercase text-muted">Pagos</h2>
+            @if (Model.Pagos.Count == 0) { <p class="text-muted small mb-0">Sin pagos registrados.</p> }
+            @foreach (var p in Model.Pagos)
+            {
+                <div class="d-flex justify-content-between border-bottom py-2 small">
+                    <div><div class="fw-semibold">@p.TipoPago · @p.Metodo @if (!string.IsNullOrEmpty(p.UltimosDigitos)) { <text>••••@p.UltimosDigitos</text> }</div><div class="text-muted">@p.NumeroOperacion · @p.FechaPago.FechaHora()</div></div>
+                    <div class="@(p.TipoPago == "REEMBOLSO" ? "text-danger" : "")">@(p.TipoPago == "REEMBOLSO" ? "−" : "")@p.Monto.Moneda()</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/reserva-acciones.js" asp-append-version="true"></script>
+    <script src="~/js/reserva-detalle.js" asp-append-version="true"></script>
+}

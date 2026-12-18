@@ -1,0 +1,31 @@
+@model CambiarClaveVM
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <div class="th-card p-4">
+            <h1 class="h4 th-titulo mb-3"><i class="bi bi-key"></i> Cambiar contraseña</h1>
+            <form asp-controller="Cuenta" asp-action="CambiarClave" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <div class="mb-3">
+                    <label asp-for="ClaveActual" class="form-label"></label>
+                    <input asp-for="ClaveActual" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="ClaveActual" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ClaveNueva" class="form-label"></label>
+                    <input asp-for="ClaveNueva" class="form-control" autocomplete="new-password" />
+                    <div class="form-text">Mínimo 8 caracteres, con mayúscula, minúscula y número.</div>
+                    <span asp-validation-for="ClaveNueva" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ConfirmarClave" class="form-label"></label>
+                    <input asp-for="ConfirmarClave" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmarClave" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Actualizar contraseña</button>
+            </form>
+        </div>
+    </div>
+</div>

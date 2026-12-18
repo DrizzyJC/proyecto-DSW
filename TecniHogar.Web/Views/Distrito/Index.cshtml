@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Distritos de cobertura";
+    var provincias = (IEnumerable<ProvinciaFila>)ViewBag.Provincias;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 th-titulo mb-0"><i class="bi bi-geo-alt"></i> Distritos de cobertura</h1>
+    <button type="button" class="btn btn-primary" id="btnNuevo"><i class="bi bi-plus-circle"></i> Nuevo distrito</button>
+</div>
+<form class="th-card p-3 mb-3" id="filtrosMant" autocomplete="off">
+    <div class="row g-2">
+        <div class="col-md-4"><input type="search" class="form-control" id="fBuscar" placeholder="Buscar por nombre o código" /></div>
+        <div class="col-md-3">
+            <select class="form-select" id="fProvincia"><option value="">Todas las provincias</option>@foreach (var p in provincias) { <option value="@p.IdProvincia">@p.Nombre</option> }</select>
+        </div>
+        <div class="col-md-3"><select class="form-select" id="fCobertura"><option value="">Con y sin cobertura</option><option value="true">Con cobertura</option><option value="false">Sin cobertura</option></select></div>
+        <div class="col-md-2"><select class="form-select" id="fEstado"><option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select></div>
+    </div>
+</form>
+<div class="th-card">
+    <div class="table-responsive">
+        <table class="table th-tabla table-hover align-middle mb-0">
+            <thead><tr><th>Ubigeo</th><th>Distrito</th><th class="text-end">Cargo de desplazamiento</th><th>Coordenadas</th><th>Cobertura</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="tablaMant"></tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Paginacion" model="@("pag")" />
+<partial name="_ModalMantenimiento" />
+@section Scripts {
+    <script src="~/js/mantenimiento.js" asp-append-version="true"></script>
+    <script src="~/js/distrito.js" asp-append-version="true"></script>
+}

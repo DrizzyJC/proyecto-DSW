@@ -1,0 +1,10 @@
+@{
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_LayoutPublico";
+    ViewData["Title"] = "Ocurrió un problema";
+}
+<div class="text-center py-5">
+    <div class="display-1 text-primary fw-bold">@ViewBag.Codigo</div>
+    <h1 class="h3 th-titulo mt-2">@ViewBag.Mensaje</h1>
+    <p class="th-subtitulo">Si el problema continúa, comunícate con el administrador del sistema.</p>
+    <a class="btn btn-primary" asp-controller="Inicio" asp-action="Index"><i class="bi bi-house-door"></i> Volver al inicio</a>
+</div>

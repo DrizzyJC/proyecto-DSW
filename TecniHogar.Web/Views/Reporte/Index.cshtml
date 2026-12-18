@@ -1,0 +1,75 @@
+@{
+    ViewData["Title"] = "Reportes";
+    var reportes = (IReadOnlyList<DefinicionReporte>)ViewBag.Reportes;
+    var especialidades = (IEnumerable<EspecialidadFila>)ViewBag.Especialidades;
+    var distritos = (IEnumerable<DistritoFila>)ViewBag.Distritos;
+    var tecnicos = (IEnumerable<TecnicoFila>)ViewBag.Tecnicos;
+    var esAdmin = User.IsInRole(Roles.Administrador);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 th-titulo mb-0"><i class="bi bi-bar-chart"></i> Reportes</h1>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-success" id="btnExcel"><i class="bi bi-file-earmark-excel"></i> Exportar Excel</button>
+        <button type="button" class="btn btn-danger" id="btnPdf"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</button>
+    </div>
+</div>
+
+<ul class="nav nav-pills mb-3 flex-wrap" id="pestanasReporte">
+    @for (var i = 0; i < reportes.Count; i++)
+    {
+        <li class="nav-item"><button type="button" class="nav-link @(i == 0 ? "active" : "")" data-reporte="@reportes[i].Clave">@reportes[i].Titulo</button></li>
+    }
+</ul>
+
+<form class="th-card p-3 mb-3" id="filtrosReporte" autocomplete="off">
+    <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2" data-filtro="desde"><label class="form-label small mb-1" for="desde">Desde</label><input type="text" class="form-control" id="desde" name="desde" /></div>
+        <div class="col-6 col-md-2" data-filtro="hasta"><label class="form-label small mb-1" for="hasta">Hasta</label><input type="text" class="form-control" id="hasta" name="hasta" /></div>
+        <div class="col-md-2" data-filtro="idEstado">
+            <label class="form-label small mb-1" for="idEstado">Estado</label>
+            <select class="form-select" id="idEstado" name="idEstado"><option value="">Todos</option><option value="1">Pendiente</option><option value="2">Confirmada</option><option value="3">En proceso</option><option value="4">Finalizada</option><option value="5">Completada</option><option value="6">Rechazada</option><option value="7">Cancelada</option><option value="8">Vencida</option></select>
+        </div>
+        <div class="col-md-2" data-filtro="estado">
+            <label class="form-label small mb-1" for="estado">Estado</label>
+            <select class="form-select" id="estado" name="estado"><option value="">Todos</option><option value="ABIERTO">Abierto</option><option value="EN_REVISION">En revisión</option><option value="RESUELTO">Resuelto</option><option value="RECHAZADO">Rechazado</option></select>
+        </div>
+        <div class="col-md-2" data-filtro="tipo">
+            <label class="form-label small mb-1" for="tipo">Tipo</label>
+            <select class="form-select" id="tipo" name="tipo"><option value="">Todos</option><option value="RECLAMO">Reclamo</option><option value="QUEJA">Queja</option></select>
+        </div>
+        <div class="col-md-3" data-filtro="idEspecialidad">
+            <label class="form-label small mb-1" for="idEspecialidad">Especialidad</label>
+            <select class="form-select js-select2" id="idEspecialidad" name="idEspecialidad" data-placeholder="Todas"><option value=""></option>@foreach (var e in especialidades) { <option value="@e.IdEspecialidad">@e.Nombre</option> }</select>
+        </div>
+        <div class="col-md-3" data-filtro="idDistrito">
+            <label class="form-label small mb-1" for="idDistrito">Distrito</label>
+            <select class="form-select js-select2" id="idDistrito" name="idDistrito" data-placeholder="Todos"><option value=""></option>@foreach (var d in distritos) { <option value="@d.IdDistrito">@d.Nombre</option> }</select>
+        </div>
+        @if (esAdmin)
+        {
+            <div class="col-md-3" data-filtro="idTecnico">
+                <label class="form-label small mb-1" for="idTecnico">Técnico</label>
+                <select class="form-select js-select2" id="idTecnico" name="idTecnico" data-placeholder="Todos"><option value=""></option>@foreach (var t in tecnicos) { <option value="@t.IdTecnico">@t.NombreCompleto</option> }</select>
+            </div>
+        }
+        <div class="col-md-2">
+            <label class="form-label small mb-1" for="tam">Filas por página</label>
+            <select class="form-select" id="tam"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+        </div>
+        <div class="col-md-2 d-grid"><button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Consultar</button></div>
+    </div>
+</form>
+
+<div class="th-card">
+    <div class="table-responsive">
+        <table class="table th-tabla table-hover align-middle mb-0">
+            <thead><tr id="cabeceraReporte"></tr></thead>
+            <tbody id="cuerpoReporte"></tbody>
+        </table>
+    </div>
+    <div class="px-3 py-2 border-top small" id="pieReporte"></div>
+</div>
+<partial name="_Paginacion" model="@("pag")" />
+@section Scripts {
+    <script src="~/js/reporte.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,62 @@
+@model RegistroTecnicoVM
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Registro de técnico";
+    var especialidades = new SelectList((IEnumerable<EspecialidadFila>)ViewBag.Especialidades, "IdEspecialidad", "Nombre");
+    var distritos = new SelectList((IEnumerable<DistritoFila>)ViewBag.DistritosCobertura, "IdDistrito", "Nombre");
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="th-card p-4 p-md-5">
+            <h1 class="h4 th-titulo mb-1"><i class="bi bi-tools"></i> Registro de técnico</h1>
+            <p class="th-subtitulo mb-4">Crea tu cuenta y sube tus documentos. Un administrador verificará tu identidad antes de que recibas solicitudes.</p>
+            <form asp-controller="Cuenta" asp-action="RegistrarTecnico" method="post" id="formRegistro" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <h2 class="h6 text-uppercase text-muted mb-3">Datos personales</h2>
+                <partial name="_DatosPersonales" model="@((RegistroBaseVM)Model)" />
+
+                <h2 class="h6 text-uppercase text-muted mt-4 mb-3">Perfil profesional</h2>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="AniosExperiencia" class="form-label"></label>
+                        <input asp-for="AniosExperiencia" class="form-control" type="number" min="0" max="60" />
+                        <span asp-validation-for="AniosExperiencia" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="IdsEspecialidad" class="form-label">Especialidades</label>
+                        <select asp-for="IdsEspecialidad" asp-items="especialidades" class="form-select js-select2" multiple data-placeholder="Selecciona una o más"></select>
+                        <span asp-validation-for="IdsEspecialidad" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="IdsDistrito" class="form-label">Distritos donde atiendes</label>
+                        <select asp-for="IdsDistrito" asp-items="distritos" class="form-select js-select2" multiple data-placeholder="Selecciona uno o más"></select>
+                        <span asp-validation-for="IdsDistrito" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Descripcion" class="form-label"></label>
+                        <textarea asp-for="Descripcion" class="form-control" rows="3" maxlength="500"></textarea>
+                        <div class="form-text">Cuéntales a los clientes tu experiencia (20 a 500 caracteres).</div>
+                        <span asp-validation-for="Descripcion" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="button" class="btn btn-outline-primary w-100" id="btnUbicacion"><i class="bi bi-geo-alt"></i> Usar mi ubicación</button>
+                    </div>
+                    <div class="col-md-8 d-flex align-items-center"><small class="text-muted" id="ubicacionTexto">La ubicación base permite mostrar tu distancia a los clientes (opcional).</small></div>
+                    <input type="hidden" asp-for="Latitud" />
+                    <input type="hidden" asp-for="Longitud" />
+                </div>
+
+                <h2 class="h6 text-uppercase text-muted mt-4 mb-3">Seguridad</h2>
+                <partial name="_Seguridad" model="@((RegistroBaseVM)Model)" />
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg" id="btnRegistrar">Crear mi cuenta</button>
+                    <a class="btn btn-link" asp-action="Login">Ya tengo cuenta</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/cuenta.js" asp-append-version="true"></script>
+}
